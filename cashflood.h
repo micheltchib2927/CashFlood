@@ -15,9 +15,6 @@ public:
     CashFlood(QWidget *parent = nullptr);
     ~CashFlood();
 
-public slots:
-    void test();
-
 private:
     Ui::CashFlood *ui;
 };
