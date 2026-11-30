@@ -2,10 +2,18 @@
 #define SESSION_H
 #include <QObject>
 
-class Session
+class Session : public QObject
 {
+    Q_OBJECT
+
+private:
+    int m_utilisateurId = 0;
+    int m_compteActifId = 0;
+    int periodeActive = 1;
+    Session() = default;
+
 public:
-    Session();
+
     static Session& instance();
     void connecter(int utilisateurId); // compte actif = position 1, période= 1 mois
     void deconnecter();

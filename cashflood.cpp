@@ -23,7 +23,6 @@ CashFlood::~CashFlood()
 }
 
 void CashFlood::test(){
-    Database::baseUnique().ouvrir();
 
     QSqlQuery q;
 
