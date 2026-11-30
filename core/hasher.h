@@ -3,15 +3,8 @@
 #include <QCryptographicHash>
 #include <QString>
 
-class Hasher
+namespace Hasher
 {
-
-private:
-    QString sel = "du sel bien sucré";
-
-public:
-    Hasher();
-
     QByteArray hasher(QString texte);
     QString normaliser(QString texte);
 };

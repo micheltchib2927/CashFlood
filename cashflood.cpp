@@ -23,8 +23,6 @@ CashFlood::~CashFlood()
 }
 
 void CashFlood::test(){
-    Hasher hash = Hasher();
-    Format formatteur = Format();
     Database::baseUnique().ouvrir();
 
     QSqlQuery q;
@@ -44,7 +42,7 @@ void CashFlood::test(){
     }
 
     /*q.prepare("UPDATE utilisateur SET mot_de_passe= :mdpHex WHERE id=1");
-    q.bindValue(":mdpHex", hash.hasher("Mon mot de passe"));
+    q.bindValue(":mdpHex", Hasher::hasher("Mon mot de passe"));
 
     if(!q.exec()){
         qWarning() << "ERREUR D'INSERTION DU MDP";
@@ -71,7 +69,7 @@ void CashFlood::test(){
         return;
     }
     else{
-        ui->testLine->setText(ui->testLine->text() + formatteur.montant(q.value("montant").toInt()));
+        ui->testLine->setText(ui->testLine->text() + Format::montant(q.value("montant").toInt()));
     }
 }
 
