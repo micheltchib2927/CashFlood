@@ -5,6 +5,7 @@
 #include "core/format.h"
 #include "repositories/categorierepository.h"
 #include "repositories/compterepository.h"
+#include "repositories/utilisateurrepository.h"
 #include "services/budgetservice.h"
 #include "services/categorieservice.h"
 #include <QLabel>
@@ -134,33 +135,41 @@ void BudgetsPage::chargerCategories()
 {
     viderListeCategories();
 
-    // Récupérer le compte actif
-    CompteRepository compteRepo;
-    Compte compte = compteRepo.trouver(m_compteActifId);
     QString nomCompte;
     int budgetMensuel = 0;
+    int restant = 0;
 
     if (m_compteActifId == 0) {
+        // Vue "Tous les comptes"
         nomCompte = "Tous les comptes";
-        // Budget mensuel = budget de l'utilisateur
-        // UtilisateurRepository non inclus ici, on met 0 pour l'instant
-        budgetMensuel = 0;
-    } else if (compte.id > 0) {
-        nomCompte = compte.nom;
-        budgetMensuel = compte.budgetMensuel;
+
+        // Budget mensuel de l'utilisateur
+        UtilisateurRepository userRepo;
+        Utilisateur user = userRepo.trouver(Session::instance().utilisateurId());
+        budgetMensuel = user.budgetMensuel;
+
+        // Restant à allouer = somme du restant par compte
+        CompteRepository compteRepo;
+        QList<Compte> comptes = compteRepo.liste(Session::instance().utilisateurId());
+        for (const Compte& c : comptes) {
+            restant += BudgetService::restantAAllouer(c.id);
+        }
     } else {
-        nomCompte = "Compte introuvable";
-        budgetMensuel = 0;
+        // Vue compte unique
+        CompteRepository compteRepo;
+        Compte compte = compteRepo.trouver(m_compteActifId);
+        if (compte.id > 0) {
+            nomCompte = compte.nom;
+            budgetMensuel = compte.budgetMensuel;
+        } else {
+            nomCompte = "Compte introuvable";
+            budgetMensuel = 0;
+        }
+        restant = BudgetService::restantAAllouer(m_compteActifId);
     }
 
     m_labelCompteActif->setText(nomCompte);
     m_labelBudgetMensuel->setText(QString("Budget mensuel : %1").arg(Format::montant(budgetMensuel)));
-
-    // Restant à allouer
-    int restant = 0;
-    if (m_compteActifId > 0) {
-        restant = BudgetService::restantAAllouer(m_compteActifId);
-    }
     m_labelRestantAAllouer->setText(QString("Restant à allouer : %1").arg(Format::montant(restant)));
 
     // Récupérer les catégories

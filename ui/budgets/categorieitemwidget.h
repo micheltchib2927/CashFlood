@@ -34,6 +34,7 @@ private:
 
     QLabel* m_pastilleCouleur = nullptr;
     QLabel* m_labelNom = nullptr;
+    QLabel* m_labelNomCompte = nullptr;
     QLabel* m_labelConsoPlafond = nullptr;
     QProgressBar* m_barreProgression = nullptr;
     QLabel* m_labelSeuil = nullptr;

@@ -7,6 +7,7 @@
 #include <QColor>
 #include <QFont>
 #include "core/format.h"
+#include "repositories/compterepository.h"
 #include <QStyle>
 
 CategorieItemWidget::CategorieItemWidget(const Categorie& categorie, bool afficherNomCompte, QWidget* parent)
@@ -45,7 +46,7 @@ void CategorieItemWidget::setupUi()
     m_pastilleCouleur->setScaledContents(false);
     m_layoutPrincipal->addWidget(m_pastilleCouleur, 0, Qt::AlignVCenter);
 
-    // Zone texte (nom + conso/plafond + seuil)
+    // Zone texte (nom + compte + conso/plafond + seuil)
     QVBoxLayout* layoutTexte = new QVBoxLayout();
     layoutTexte->setSpacing(2);
     layoutTexte->setContentsMargins(0, 0, 0, 0);
@@ -56,6 +57,15 @@ void CategorieItemWidget::setupUi()
     fontNom.setWeight(QFont::Medium);
     m_labelNom->setFont(fontNom);
     layoutTexte->addWidget(m_labelNom);
+
+    // Label pour le nom du compte (visible seulement en vue "Tous les comptes")
+    m_labelNomCompte = new QLabel(this);
+    m_labelNomCompte->setObjectName("labelNomCompte");
+    QFont fontCompte = m_labelNomCompte->font();
+    fontCompte.setPointSize(9);
+    m_labelNomCompte->setFont(fontCompte);
+    m_labelNomCompte->hide(); // Caché par défaut
+    layoutTexte->addWidget(m_labelNomCompte);
 
     QHBoxLayout* layoutDetails = new QHBoxLayout();
     layoutDetails->setSpacing(8);
@@ -111,12 +121,21 @@ void CategorieItemWidget::updateAffichage()
     m_pastilleCouleur->setStyleSheet(stylePastille);
 
     // Nom de la catégorie
-    QString nom = m_categorie.nom;
+    m_labelNom->setText(m_categorie.nom);
+
+    // Nom du compte (visible seulement en vue "Tous les comptes")
     if (m_afficherNomCompte && m_categorie.compteId > 0) {
-        // Le nom du compte sera passé via une propriété ou on le récupère ailleurs
-        // Pour l'instant on affiche juste le nom de la catégorie
+        CompteRepository compteRepo;
+        Compte compte = compteRepo.trouver(m_categorie.compteId);
+        if (compte.id > 0) {
+            m_labelNomCompte->setText(compte.nom);
+            m_labelNomCompte->show();
+        } else {
+            m_labelNomCompte->hide();
+        }
+    } else {
+        m_labelNomCompte->hide();
     }
-    m_labelNom->setText(nom);
 
     // Conso / Plafond
     QString consoStr = Format::montant(m_categorie.consoMensuelle);
