@@ -1,4 +1,4 @@
-#include "cashflood.h"
+#include "ui/mainwindow.h"
 
 #include <QApplication>
 #include <QDebug>
@@ -13,7 +13,7 @@ int main(int argc, char *argv[])
         return 1;
     }
 
-    CashFlood w;
+    MainWindow w;
     w.show();
     return a.exec();
 }
