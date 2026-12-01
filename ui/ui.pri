@@ -9,6 +9,8 @@ INCLUDEPATH += $$PWD/goals
 INCLUDEPATH += $$PWD/accounts
 INCLUDEPATH += $$PWD/settings
 
-HEADERS +=
+HEADERS += \
+    $$PWD/mainwindow.h
 
-SOURCES +=
+SOURCES += \
+    $$PWD/mainwindow.cpp
