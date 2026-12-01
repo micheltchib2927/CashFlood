@@ -24,6 +24,10 @@ NavBar QPushButton{
     font-size: 18px;
 }
 
+TopBar{
+    background-color: #E5E9F0;
+}
+
 /* Accueil */
 QMainWindow,
 QScrollArea,
