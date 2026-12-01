@@ -2,15 +2,23 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QStackedWidget>
+
+namespace Ui {
+    class MainWindow;
+}
 
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
+
 public:
     explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+    QString getTitrePage(int page);
+    void afficherPage(int page);
 
-signals:
+private:
+    Ui::MainWindow* ui;
 
 };
 
