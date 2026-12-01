@@ -33,4 +33,5 @@ include(ui/ui.pri)
 include(repositories/repositories.pri)
 
 DISTFILES += \
-    repositories/repositories.pri
+    repositories/repositories.pri \
+    style.qss

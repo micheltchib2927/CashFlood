@@ -42,6 +42,8 @@ TopBar::TopBar(QWidget *parent) :
              [this](){
         Session::instance().setPeriode(ui->periodeSelection->currentData().toInt());
     });
+
+    setAttribute(Qt::WA_StyledBackground, true);
 }
 
 TopBar::~TopBar()

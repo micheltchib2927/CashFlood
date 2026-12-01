@@ -57,6 +57,8 @@ NavBar::NavBar(QWidget *parent) :
              [this] (){
         emit pageDemandee(Parametres);
     });
+
+    setAttribute(Qt::WA_StyledBackground, true);
 }
 
 void NavBar::setButtonActive(int page){

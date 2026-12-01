@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>197</width>
+    <width>219</width>
     <height>762</height>
    </rect>
   </property>
@@ -170,6 +170,9 @@
       </item>
       <item>
        <widget class="QPushButton" name="comptesButton">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
         <property name="font">
          <font>
           <pointsize>11</pointsize>
