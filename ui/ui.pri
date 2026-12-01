@@ -12,9 +12,13 @@ INCLUDEPATH += $$PWD/settings
 HEADERS += \
     $$PWD/budgets/budgetspage.h \
     $$PWD/budgets/categorieitemwidget.h \
-    $$PWD/budgets/categoriedialog.h
+    $$PWD/budgets/categoriedialog.h \
+    $$PWD/goals/objectifspage.h \
+    $$PWD/goals/objectifcard.h
 
 SOURCES += \
     $$PWD/budgets/budgetspage.cpp \
     $$PWD/budgets/categorieitemwidget.cpp \
-    $$PWD/budgets/categoriedialog.cpp
+    $$PWD/budgets/categoriedialog.cpp \
+    $$PWD/goals/objectifspage.cpp \
+    $$PWD/goals/objectifcard.cpp
