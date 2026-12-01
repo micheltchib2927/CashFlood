@@ -1,5 +1,6 @@
 QT       += core gui
 QT += sql
+QT += charts
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
@@ -32,3 +33,7 @@ include(database/database.pri)
 include(models/models.pri)
 include(services/services.pri)
 include(ui/ui.pri)
+include(repositories/repositories.pri)
+
+DISTFILES += \
+    repositories/repositories.pri

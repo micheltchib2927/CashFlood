@@ -12,4 +12,3 @@ CashFlood::~CashFlood()
 {
     delete ui;
 }
-
