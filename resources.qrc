@@ -3,5 +3,6 @@
     <qresource prefix="/">
         <file>database/schema.sql</file>
         <file>database/sampleData.sql</file>
+        <file>style.qss</file>
     </qresource>
 </RCC>
