@@ -16,7 +16,8 @@ HEADERS += \
     $$PWD/budgets/categorieitemwidget.h \
     $$PWD/budgets/categoriedialog.h \
     $$PWD/goals/objectifspage.h \
-    $$PWD/goals/objectifcard.h
+    $$PWD/goals/objectifcard.h \
+    $$PWD/goals/objectifdialog.h
 
 SOURCES += \
     $$PWD/mainwindow.cpp \
@@ -26,7 +27,8 @@ SOURCES += \
     $$PWD/budgets/categorieitemwidget.cpp \
     $$PWD/budgets/categoriedialog.cpp \
     $$PWD/goals/objectifspage.cpp \
-    $$PWD/goals/objectifcard.cpp
+    $$PWD/goals/objectifcard.cpp \
+    $$PWD/goals/objectifdialog.cpp
 
 FORMS += \
     $$PWD/mainwindow.ui \

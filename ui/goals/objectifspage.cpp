@@ -1,5 +1,6 @@
 #include "objectifspage.h"
 #include "objectifcard.h"
+#include "objectifdialog.h"
 #include "core/session.h"
 #include "core/format.h"
 #include "repositories/objectifrepository.h"
@@ -85,7 +86,6 @@ void ObjectifsPage::setupUi()
     m_layoutObjectifs->setColumnStretch(0, 1);
     m_layoutObjectifs->setColumnStretch(1, 1);
     m_layoutObjectifs->setColumnStretch(2, 1);
-    // Aligner la grille en haut, pas d'étirement vertical des cartes
     m_layoutObjectifs->setAlignment(Qt::AlignTop);
 
     m_scrollObjectifs->setWidget(m_conteneurObjectifs);
@@ -101,7 +101,6 @@ void ObjectifsPage::setupUi()
     m_labelVide->hide();
     m_layoutObjectifs->addWidget(m_labelVide, 0, 0, 1, 3);
 
-    // Stretch sous la grille pour ne pas étirer les cartes
     layoutCarte->addStretch();
 
     layoutPrincipal->addWidget(m_carteObjectifs, 1);
@@ -111,7 +110,7 @@ void ObjectifsPage::chargerObjectifs()
 {
     viderListeObjectifs();
 
-    // Récupérer les objectifs (ne dépendent pas du compte actif)
+    // Les objectifs ne dépendent pas du compte actif
     ObjectifRepository objRepo;
     QList<Objectif> objectifs = objRepo.liste(Session::instance().utilisateurId());
 
@@ -125,15 +124,15 @@ void ObjectifsPage::chargerObjectifs()
 
         for (const Objectif& obj : objectifs) {
             ObjectifCard* card = new ObjectifCard(obj, m_conteneurObjectifs);
-            m_layoutObjectifs->addWidget(card, row, col);
+            m_layoutObjectifs->addWidget(card, row, col, Qt::AlignTop);
 
-            // Connexions pour les boutons
+            // Modifier : ouvre le formulaire en mode modification
             connect(card, &ObjectifCard::modifierDemande, this, [this](int id) {
-                // TODO: ouvrir dialog modification
-                Q_UNUSED(id);
+                ObjectifDialog dlg(id, this);
+                dlg.exec();
             });
             connect(card, &ObjectifCard::ajouterArgentDemande, this, [this](int id) {
-                // TODO: ouvrir dialog ajout argent
+                // TODO: ajout d'argent
                 Q_UNUSED(id);
             });
             connect(card, &ObjectifCard::supprimerDemande, this, [this](int id) {
@@ -168,5 +167,6 @@ void ObjectifsPage::viderListeObjectifs()
 
 void ObjectifsPage::ouvrirDialogCreation()
 {
-    // TODO: ouvrir dialog création
+    ObjectifDialog dlg(this);
+    dlg.exec();
 }

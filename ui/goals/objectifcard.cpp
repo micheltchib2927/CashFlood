@@ -25,7 +25,7 @@ void ObjectifCard::setObjectif(const Objectif& objectif)
 void ObjectifCard::setupUi()
 {
     setObjectName("ObjectifCard");
-    setMinimumHeight(220);
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
 
     m_layoutPrincipal = new QVBoxLayout(this);
     m_layoutPrincipal->setContentsMargins(16, 16, 16, 16);
@@ -40,12 +40,11 @@ void ObjectifCard::setupUi()
     m_labelNom->setFont(fontNom);
     m_layoutPrincipal->addWidget(m_labelNom);
 
-    // 2. Échéance (cachée si aucune) — garde l'espace réservé
+    // 2. Échéance (texte " " s'il n'y en a pas : la place reste réservée)
     m_labelEcheance = new QLabel(this);
     m_labelEcheance->setObjectName("labelEcheanceObjectif");
     m_labelEcheance->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     m_labelEcheance->setMinimumHeight(20);
-    m_labelEcheance->hide();
     m_layoutPrincipal->addWidget(m_labelEcheance);
 
     // 3. Pourcentage EN GROS
@@ -66,36 +65,43 @@ void ObjectifCard::setupUi()
     m_barreProgression->setRange(0, 100);
     m_layoutPrincipal->addWidget(m_barreProgression);
 
-    // 5. Détails : "X / Y FCFA · reste Z" (ou "Atteint" à 100%)
+    // 5. Détails : "X / Y · reste Z" (ou "Atteint")
     m_labelDetails = new QLabel(this);
     m_labelDetails->setObjectName("labelDetailsObjectif");
     m_labelDetails->setAlignment(Qt::AlignCenter);
     m_layoutPrincipal->addWidget(m_labelDetails);
 
-    // Stretch pour aligner tout en haut
-    m_layoutPrincipal->addStretch();
+    // Espace entre le texte et les boutons
+    m_layoutPrincipal->addSpacing(12);
 
     // 6. Boutons
     QHBoxLayout* layoutBoutons = new QHBoxLayout();
-    layoutBoutons->setSpacing(8);
+    layoutBoutons->setSpacing(12);
     layoutBoutons->addStretch();
 
     m_btnModifier = new QPushButton("Modifier", this);
     m_btnModifier->setObjectName("btnModifierObjectif");
     m_btnModifier->setCursor(Qt::PointingHandCursor);
+    m_btnModifier->setMinimumHeight(32);
     layoutBoutons->addWidget(m_btnModifier);
 
     m_btnAjouterArgent = new QPushButton("Ajouter de l'argent", this);
     m_btnAjouterArgent->setObjectName("btnAjouterArgentObjectif");
     m_btnAjouterArgent->setCursor(Qt::PointingHandCursor);
+    m_btnAjouterArgent->setMinimumHeight(32);
     layoutBoutons->addWidget(m_btnAjouterArgent);
 
     m_btnSupprimer = new QPushButton("Supprimer", this);
     m_btnSupprimer->setObjectName("btnSupprimerObjectif");
     m_btnSupprimer->setCursor(Qt::PointingHandCursor);
+    m_btnSupprimer->setMinimumHeight(32);
     layoutBoutons->addWidget(m_btnSupprimer);
 
+    layoutBoutons->addStretch();
     m_layoutPrincipal->addLayout(layoutBoutons);
+
+    // Le stretch est tout à la fin : il pousse le vide vers le bas, pas les boutons
+    m_layoutPrincipal->addStretch();
 
     connect(m_btnModifier, &QPushButton::clicked, this, [this]() {
         emit modifierDemande(m_objectif.id);
@@ -113,13 +119,11 @@ void ObjectifCard::updateAffichage()
     // 1. Nom
     m_labelNom->setText(m_objectif.nom);
 
-    // 2. Échéance — garde l'espace même si vide
+    // 2. Échéance
     if (m_objectif.echeance.isValid()) {
         m_labelEcheance->setText(QString("Échéance %1").arg(Format::date(m_objectif.echeance)));
-        m_labelEcheance->show();
     } else {
         m_labelEcheance->setText(" ");
-        m_labelEcheance->show();
     }
 
     // 3. Pourcentage
@@ -129,11 +133,9 @@ void ObjectifCard::updateAffichage()
     }
     m_labelPourcentage->setText(QString("%1%").arg(pourcentage));
 
-    // 4. Barre de progression
+    // 4. Barre de progression + propriété "atteint" pour le QSS
     m_barreProgression->setValue(pourcentage);
-
-    // Propriété "atteint" pour le QSS
-    bool atteint = (m_objectif.montantCotise >= m_objectif.montantCible && m_objectif.montantCible > 0);
+    bool atteint = (m_objectif.montantCible > 0 && m_objectif.montantCotise >= m_objectif.montantCible);
     m_barreProgression->setProperty("atteint", atteint);
     m_barreProgression->style()->unpolish(m_barreProgression);
     m_barreProgression->style()->polish(m_barreProgression);
@@ -144,8 +146,7 @@ void ObjectifCard::updateAffichage()
     if (atteint) {
         m_labelDetails->setText("Atteint");
     } else {
-        int restant = m_objectif.montantCible - m_objectif.montantCotise;
-        QString restantStr = Format::montant(restant);
+        QString restantStr = Format::montant(m_objectif.montantCible - m_objectif.montantCotise);
         m_labelDetails->setText(QString("%1 / %2 · reste %3").arg(cotiseStr, cibleStr, restantStr));
     }
 }
