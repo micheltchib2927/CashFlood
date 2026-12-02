@@ -27,6 +27,7 @@ void ObjectifCard::setObjectif(const Objectif& objectif)
 void ObjectifCard::setupUi()
 {
     setObjectName("ObjectifCard");
+    setAttribute(Qt::WA_StyledBackground, true);
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
 
     m_layoutPrincipal = new QVBoxLayout(this);
