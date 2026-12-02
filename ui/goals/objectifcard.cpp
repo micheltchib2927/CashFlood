@@ -1,4 +1,5 @@
 #include "objectifcard.h"
+#include "objectifdialog.h"
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
