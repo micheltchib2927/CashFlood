@@ -11,14 +11,11 @@ CONFIG += c++11
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
-    main.cpp \
-    cashflood.cpp
+    main.cpp
 
-HEADERS += \
-    cashflood.h
+HEADERS +=
 
-FORMS += \
-    cashflood.ui
+FORMS +=
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
@@ -36,4 +33,5 @@ include(ui/ui.pri)
 include(repositories/repositories.pri)
 
 DISTFILES += \
-    repositories/repositories.pri
+    repositories/repositories.pri \
+    style.qss

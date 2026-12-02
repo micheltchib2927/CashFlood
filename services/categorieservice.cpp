@@ -88,6 +88,7 @@ QMap<QString, QString> CategorieService::creer(const DonneesCategorie& d)
     }
 
     if (!db.commit()) {
+        db.rollback();
         erreurs["bdd"] = "Erreur lors de la validation de la transaction.";
         return erreurs;
     }
@@ -153,6 +154,7 @@ QString CategorieService::supprimer(int categorieId)
     }
 
     if (!db.commit()) {
+        db.rollback();
         return "Erreur lors de la validation de la transaction.";
     }
 

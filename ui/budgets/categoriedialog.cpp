@@ -290,20 +290,30 @@ void CategorieDialog::mettreAJourMaxPlafond()
 {
     if (m_mode != Creation) {
         m_labelMaxPlafond->clear();
+        m_spinPlafond->setEnabled(true);
+        m_btnEnregistrer->setEnabled(true);
         return;
     }
 
     int compteId = m_comboCompte->currentData().toInt();
     if (compteId <= 0) {
         m_labelMaxPlafond->clear();
+        m_spinPlafond->setEnabled(true);
+        m_btnEnregistrer->setEnabled(true);
         return;
     }
 
     int maxPlafond = BudgetService::restantAAllouer(compteId, 0);
     if (maxPlafond > 0) {
         m_labelMaxPlafond->setText(QString("Maximum autorisé : %1").arg(Format::montant(maxPlafond)));
+        // S'assurer que le maximum n'est jamais inférieur au minimum
+        m_spinPlafond->setMaximum(qMax(maxPlafond, m_spinPlafond->minimum()));
+        m_spinPlafond->setEnabled(true);
+        m_btnEnregistrer->setEnabled(true);
     } else {
-        m_labelMaxPlafond->setText("Budget épuisé");
+        m_labelMaxPlafond->setText("Aucun budget disponible : réduis un plafond existant ou augmente le budget du compte.");
+        m_spinPlafond->setEnabled(false);
+        m_btnEnregistrer->setEnabled(false);
     }
 }
 
