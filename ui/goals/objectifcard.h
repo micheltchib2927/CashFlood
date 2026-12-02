@@ -7,6 +7,7 @@
 class QLabel;
 class QProgressBar;
 class QPushButton;
+class QSpinBox;
 class QVBoxLayout;
 class QHBoxLayout;
 
@@ -20,8 +21,12 @@ public:
 
 signals:
     void modifierDemande(int objectifId);
-    void ajouterArgentDemande(int objectifId);
+    void ajouterArgentDemande(int objectifId);   // non utilisé : la carte gère l'ajout elle-même
     void supprimerDemande(int objectifId);
+
+private slots:
+    void basculerZoneAjout();
+    void validerAjout();
 
 private:
     void setupUi();
@@ -38,6 +43,13 @@ private:
     QPushButton* m_btnAjouterArgent = nullptr;
     QPushButton* m_btnSupprimer = nullptr;
     QVBoxLayout* m_layoutPrincipal = nullptr;
+
+    // Zone "Ajouter de l'argent"
+    QWidget* m_zoneAjout = nullptr;
+    QSpinBox* m_spinAjout = nullptr;
+    QPushButton* m_btnValiderAjout = nullptr;
+    QPushButton* m_btnAnnulerAjout = nullptr;
+    QLabel* m_labelErreurAjout = nullptr;
 };
 
 #endif // OBJECTIFCARD_H

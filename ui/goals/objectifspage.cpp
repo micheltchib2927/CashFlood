@@ -1,6 +1,8 @@
 #include "objectifspage.h"
 #include "objectifcard.h"
 #include "objectifdialog.h"
+#include "services/objectifservice.h"
+#include <QMessageBox>
 #include "core/session.h"
 #include "core/format.h"
 #include "repositories/objectifrepository.h"
@@ -136,8 +138,26 @@ void ObjectifsPage::chargerObjectifs()
                 Q_UNUSED(id);
             });
             connect(card, &ObjectifCard::supprimerDemande, this, [this](int id) {
-                // TODO: confirmation suppression
-                Q_UNUSED(id);
+                ObjectifRepository repo;
+                Objectif o = repo.trouver(id);
+
+                QMessageBox box(this);
+                box.setIcon(QMessageBox::Warning);
+                box.setWindowTitle("Supprimer l'objectif");
+                box.setText(QString("Supprimer l'objectif « %1 » ?").arg(o.nom));
+                box.setInformativeText("Cette action est définitive.");
+                QPushButton* btnSupprimer = box.addButton("Supprimer", QMessageBox::DestructiveRole);
+                QPushButton* btnAnnuler = box.addButton("Annuler", QMessageBox::RejectRole);
+                box.setDefaultButton(btnAnnuler);
+                box.exec();
+                if (box.clickedButton() != btnSupprimer) {
+                    return;
+                }
+
+                const QString erreur = ObjectifService::supprimer(id);
+                if (!erreur.isEmpty()) {
+                    QMessageBox::critical(this, "Suppression impossible", erreur);
+                }
             });
 
             col++;

@@ -1,7 +1,8 @@
 #include "objectifcard.h"
-#include "objectifdialog.h"
+#include "services/objectifservice.h"
 #include <QLabel>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QProgressBar>
@@ -101,18 +102,86 @@ void ObjectifCard::setupUi()
     layoutBoutons->addStretch();
     m_layoutPrincipal->addLayout(layoutBoutons);
 
-    // Le stretch est tout à la fin : il pousse le vide vers le bas, pas les boutons
+    // 7. Zone "Ajouter de l'argent" (cachée par défaut)
+    m_zoneAjout = new QWidget(this);
+    m_zoneAjout->setObjectName("zoneAjoutArgent");
+    QVBoxLayout* layoutZone = new QVBoxLayout(m_zoneAjout);
+    layoutZone->setContentsMargins(0, 8, 0, 0);
+    layoutZone->setSpacing(6);
+
+    QHBoxLayout* ligneAjout = new QHBoxLayout();
+    ligneAjout->setSpacing(8);
+
+    m_spinAjout = new QSpinBox(m_zoneAjout);
+    m_spinAjout->setObjectName("spinAjoutArgent");
+    m_spinAjout->setRange(1, 1000000000);
+    m_spinAjout->setSingleStep(1000);
+    m_spinAjout->setSuffix(" FCFA");
+    ligneAjout->addWidget(m_spinAjout, 1);
+
+    m_btnValiderAjout = new QPushButton("Valider", m_zoneAjout);
+    m_btnValiderAjout->setObjectName("btnValiderAjout");
+    m_btnValiderAjout->setCursor(Qt::PointingHandCursor);
+    ligneAjout->addWidget(m_btnValiderAjout);
+
+    m_btnAnnulerAjout = new QPushButton("Annuler", m_zoneAjout);
+    m_btnAnnulerAjout->setObjectName("btnAnnulerAjout");
+    m_btnAnnulerAjout->setCursor(Qt::PointingHandCursor);
+    ligneAjout->addWidget(m_btnAnnulerAjout);
+
+    layoutZone->addLayout(ligneAjout);
+
+    m_labelErreurAjout = new QLabel(m_zoneAjout);
+    m_labelErreurAjout->setObjectName("labelErreurAjout");
+    m_labelErreurAjout->setWordWrap(true);
+    m_labelErreurAjout->hide();
+    layoutZone->addWidget(m_labelErreurAjout);
+
+    m_zoneAjout->hide();
+    m_layoutPrincipal->addWidget(m_zoneAjout);
+
+    // Le stretch est tout à la fin
     m_layoutPrincipal->addStretch();
 
     connect(m_btnModifier, &QPushButton::clicked, this, [this]() {
         emit modifierDemande(m_objectif.id);
     });
-    connect(m_btnAjouterArgent, &QPushButton::clicked, this, [this]() {
-        emit ajouterArgentDemande(m_objectif.id);
-    });
     connect(m_btnSupprimer, &QPushButton::clicked, this, [this]() {
         emit supprimerDemande(m_objectif.id);
     });
+    connect(m_btnAjouterArgent, &QPushButton::clicked, this, &ObjectifCard::basculerZoneAjout);
+    connect(m_btnAnnulerAjout, &QPushButton::clicked, this, &ObjectifCard::basculerZoneAjout);
+    connect(m_btnValiderAjout, &QPushButton::clicked, this, &ObjectifCard::validerAjout);
+}
+
+void ObjectifCard::basculerZoneAjout()
+{
+    const bool afficher = !m_zoneAjout->isVisible();
+    m_labelErreurAjout->clear();
+    m_labelErreurAjout->hide();
+    m_spinAjout->setValue(1);
+    m_zoneAjout->setVisible(afficher);
+    if (afficher) {
+        m_spinAjout->setFocus();
+        m_spinAjout->selectAll();
+    }
+}
+
+void ObjectifCard::validerAjout()
+{
+    m_labelErreurAjout->clear();
+    m_labelErreurAjout->hide();
+
+    const QString erreur = ObjectifService::ajouterArgent(m_objectif.id, m_spinAjout->value());
+
+    if (!erreur.isEmpty()) {
+        m_labelErreurAjout->setText(erreur);
+        m_labelErreurAjout->show();
+        return;   // la zone reste ouverte
+    }
+
+    // Succès : le service a notifié la Session, la page recrée les cartes.
+    m_zoneAjout->hide();
 }
 
 void ObjectifCard::updateAffichage()
