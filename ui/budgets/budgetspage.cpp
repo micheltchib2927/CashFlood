@@ -25,6 +25,7 @@ BudgetsPage::BudgetsPage(QWidget* parent)
     // Connexions aux signaux de Session
     connect(&Session::instance(), &Session::compteActifChange, this, &BudgetsPage::rafraichir);
     connect(&Session::instance(), &Session::donneesModifiees, this, &BudgetsPage::rafraichir);
+    connect(&Session::instance(), &Session::periodeChange, this, &BudgetsPage::rafraichir);
 
     rafraichir();
 }
@@ -66,11 +67,11 @@ void BudgetsPage::setupUi()
     m_labelCompteActif->setFont(fontCompte);
     layoutInfosCompte->addWidget(m_labelCompteActif);
 
-    m_labelBudgetMensuel = new QLabel("Budget : 0 €", m_carteEnTete);
+    m_labelBudgetMensuel = new QLabel("Budget mensuel : 0 FCFA", m_carteEnTete);
     m_labelBudgetMensuel->setObjectName("labelBudgetMensuel");
     layoutInfosCompte->addWidget(m_labelBudgetMensuel);
 
-    m_labelRestantAAllouer = new QLabel("Restant à allouer : 0 €", m_carteEnTete);
+    m_labelRestantAAllouer = new QLabel("Restant à allouer : 0 FCFA", m_carteEnTete);
     m_labelRestantAAllouer->setObjectName("labelRestantAAllouer");
     layoutInfosCompte->addWidget(m_labelRestantAAllouer);
 
@@ -169,7 +170,20 @@ void BudgetsPage::chargerCategories()
     }
 
     m_labelCompteActif->setText(nomCompte);
-    m_labelBudgetMensuel->setText(QString("Budget mensuel : %1").arg(Format::montant(budgetMensuel)));
+    // Libellé et montant selon la période choisie dans la barre du haut
+    const int nbMois = Session::instance().periodeMois();   // 1, 3, 6 ou 12
+    QString libelleBudget = "Budget mensuel";
+    if (nbMois == 3) {
+        libelleBudget = "Budget trimestriel";
+    } else if (nbMois == 6) {
+        libelleBudget = "Budget semestriel";
+    } else if (nbMois == 12) {
+        libelleBudget = "Budget annuel";
+    }
+    m_labelBudgetMensuel->setText(QString("%1 : %2")
+                                      .arg(libelleBudget)
+                                      .arg(Format::montant(budgetMensuel * (nbMois > 0 ? nbMois : 1))));
+
     m_labelRestantAAllouer->setText(QString("Restant à allouer : %1").arg(Format::montant(restant)));
 
     // Récupérer les catégories
