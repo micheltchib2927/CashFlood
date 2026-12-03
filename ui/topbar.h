@@ -17,6 +17,7 @@ public:
     void remplirComptes();
     void remplirPeriodes();
     void setTitre(QString title);
+    void desactiverChangement(int page);
 
 private:
     Ui::TopBar *ui;

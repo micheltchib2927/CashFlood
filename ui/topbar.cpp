@@ -2,6 +2,7 @@
 #include "ui_topbar.h"
 #include "core/session.h"
 #include "repositories/compterepository.h"
+#include <QDebug>
 
 TopBar::TopBar(QWidget *parent) :
     QWidget(parent),
@@ -13,10 +14,8 @@ TopBar::TopBar(QWidget *parent) :
             &Session::connecte,
             this,
             [this] () {
-        remplirPeriodes();
         remplirComptes();
-        int index = ui->compteSelection->findData(Session::instance().compteActifId());
-        ui->compteSelection->setCurrentIndex(index);
+        remplirPeriodes();
     });
 
     connect(&Session::instance(),
@@ -61,6 +60,8 @@ void TopBar::remplirComptes(){
     for(Compte compte : comptes){
         ui->compteSelection->addItem(compte.nom, compte.id);
     }
+    int index = ui->compteSelection->findData(Session::instance().compteActifId());
+    ui->compteSelection->setCurrentIndex(index);
 }
 
 void TopBar::remplirPeriodes(){
@@ -71,8 +72,21 @@ void TopBar::remplirPeriodes(){
     ui->periodeSelection->addItem("6 mois",  6);
     ui->periodeSelection->addItem("12 mois", 12);
     ui->periodeSelection->setCurrentIndex(0);
+
+    Session::instance().setPeriode(1);
 }
 
 void TopBar::setTitre(QString title){
     ui->pageTitleLabel->setText(title);
+}
+
+void TopBar::desactiverChangement(int page){
+    if(page == 4 || page == 5){
+        ui->periodeSelection->setDisabled(true);
+        ui->compteSelection->setDisabled(true);
+    }
+    else{
+        ui->periodeSelection->setDisabled(false);
+        ui->compteSelection->setDisabled(false);
+    }
 }

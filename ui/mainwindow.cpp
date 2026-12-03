@@ -10,6 +10,24 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     ui->racine->setCurrentWidget(ui->coque);
+    ui->pagesStack->setCurrentIndex(0);
+
+     connect(&Session::instance(),
+             &Session::connecte,
+             this,
+             [this]() {
+        ui->racine->setCurrentWidget(ui->pageAccueil);
+        ui->pageBudgets->rafraichir();
+        ui->pageObjectifs->rafraichir();
+     });
+
+     connect(ui->navBar,
+             &NavBar::decoDemandee,
+             this,
+             [this]() {
+         Session::instance().deconnecter();
+        //afficher la page de connexion sur cette ligne
+     });
 
     connect(&Session::instance(),
             &Session::navigationDemandee,
@@ -25,20 +43,6 @@ MainWindow::MainWindow(QWidget *parent)
         afficherPage(page);
     });
 
-    connect(&Session::instance(),
-            &Session::connecte,
-            this,
-            [this]() {
-       ui->racine->setCurrentWidget(ui->pageAccueil);
-    });
-
-    connect(ui->navBar,
-            &NavBar::decoDemandee,
-            this,
-            [this]() {
-        Session::instance().deconnecter();
-       //afficher la page de connexion sur cette ligne
-    });
 }
 
 MainWindow::~MainWindow(){
@@ -62,5 +66,5 @@ void MainWindow::afficherPage(int page){
     ui->pagesStack->setCurrentIndex(page);
     ui->topBar->setTitre(getTitrePage(page));
     ui->navBar->setButtonActive(page);
-    qDebug() << "Page actuelle : " << ui->pagesStack->currentIndex();
+    ui->topBar->desactiverChangement(page);
 }

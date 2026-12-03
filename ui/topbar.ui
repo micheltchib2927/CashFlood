@@ -45,7 +45,7 @@
         </property>
         <property name="sizeHint" stdset="0">
          <size>
-          <width>400</width>
+          <width>150</width>
           <height>20</height>
          </size>
         </property>
@@ -53,6 +53,12 @@
       </item>
       <item>
        <widget class="QComboBox" name="compteSelection">
+        <property name="maximumSize">
+         <size>
+          <width>300</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="font">
          <font>
           <pointsize>12</pointsize>
@@ -62,6 +68,12 @@
       </item>
       <item>
        <widget class="QComboBox" name="periodeSelection">
+        <property name="maximumSize">
+         <size>
+          <width>300</width>
+          <height>16777215</height>
+         </size>
+        </property>
         <property name="font">
          <font>
           <pointsize>12</pointsize>
