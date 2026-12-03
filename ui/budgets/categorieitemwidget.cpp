@@ -10,10 +10,12 @@
 #include "repositories/compterepository.h"
 #include <QStyle>
 
-CategorieItemWidget::CategorieItemWidget(const Categorie& categorie, bool afficherNomCompte, QWidget* parent)
+CategorieItemWidget::CategorieItemWidget(const Categorie& categorie, bool afficherNomCompte,
+                                         int periodeMois, QWidget* parent)
     : QWidget(parent)
     , m_categorie(categorie)
     , m_afficherNomCompte(afficherNomCompte)
+    , m_periodeMois(periodeMois > 0 ? periodeMois : 1)
 {
     setupUi();
     updateAffichage();
@@ -29,6 +31,27 @@ void CategorieItemWidget::setAfficherNomCompte(bool afficher)
 {
     m_afficherNomCompte = afficher;
     updateAffichage();
+}
+
+void CategorieItemWidget::setPeriode(int nbMois)
+{
+    m_periodeMois = (nbMois > 0 ? nbMois : 1);
+    updateAffichage();
+}
+
+int CategorieItemWidget::consoPeriode() const
+{
+    switch (m_periodeMois) {
+    case 3:  return m_categorie.consoTrimestrielle;
+    case 6:  return m_categorie.consoSemestrielle;
+    case 12: return m_categorie.consoAnnuelle;
+    default: return m_categorie.consoMensuelle;
+    }
+}
+
+int CategorieItemWidget::plafondPeriode() const
+{
+    return m_categorie.plafond * m_periodeMois;
 }
 
 void CategorieItemWidget::setupUi()
@@ -58,13 +81,13 @@ void CategorieItemWidget::setupUi()
     m_labelNom->setFont(fontNom);
     layoutTexte->addWidget(m_labelNom);
 
-    // Label pour le nom du compte (visible seulement en vue "Tous les comptes")
+    // Nom du compte (visible seulement en vue "Tous les comptes")
     m_labelNomCompte = new QLabel(this);
     m_labelNomCompte->setObjectName("labelNomCompte");
     QFont fontCompte = m_labelNomCompte->font();
     fontCompte.setPointSize(9);
     m_labelNomCompte->setFont(fontCompte);
-    m_labelNomCompte->hide(); // Caché par défaut
+    m_labelNomCompte->hide();
     layoutTexte->addWidget(m_labelNomCompte);
 
     QHBoxLayout* layoutDetails = new QHBoxLayout();
@@ -112,7 +135,7 @@ void CategorieItemWidget::setupUi()
 
 void CategorieItemWidget::updateAffichage()
 {
-    // Pastille de couleur
+    // Pastille de couleur (couleur de donnée, vient de la base)
     QColor couleur(m_categorie.couleur);
     if (!couleur.isValid()) {
         couleur = QColor("#999999");
@@ -137,9 +160,9 @@ void CategorieItemWidget::updateAffichage()
         m_labelNomCompte->hide();
     }
 
-    // Conso / Plafond
-    QString consoStr = Format::montant(m_categorie.consoMensuelle);
-    QString plafondStr = Format::montant(m_categorie.plafond);
+    // Dépensé de la période / plafond de la période
+    QString consoStr = Format::montant(consoPeriode());
+    QString plafondStr = Format::montant(plafondPeriode());
     m_labelConsoPlafond->setText(QString("%1 / %2").arg(consoStr, plafondStr));
 
     // Seuil d'alerte
@@ -151,15 +174,18 @@ void CategorieItemWidget::updateAffichage()
 
 void CategorieItemWidget::updateBarreProgression()
 {
+    const qint64 conso = consoPeriode();
+    const qint64 plafond = plafondPeriode();
+
     int valeur = 0;
-    if (m_categorie.plafond > 0) {
-        valeur = qMin(100, (m_categorie.consoMensuelle * 100) / m_categorie.plafond);
+    if (plafond > 0) {
+        valeur = static_cast<int>(qMin<qint64>(100, (conso * 100) / plafond));
     }
     m_barreProgression->setValue(valeur);
 
-    // Propriété "alerte" pour le QSS
-    bool enAlerte = (m_categorie.plafond > 0 && m_categorie.seuilAlerte > 0 &&
-                     (m_categorie.consoMensuelle * 100LL >= static_cast<qint64>(m_categorie.plafond) * m_categorie.seuilAlerte));
+    // Propriété "alerte" pour le QSS : calculée sur la période affichée
+    bool enAlerte = (plafond > 0 && m_categorie.seuilAlerte > 0
+                     && conso * 100 >= plafond * m_categorie.seuilAlerte);
     m_barreProgression->setProperty("alerte", enAlerte);
     m_barreProgression->style()->unpolish(m_barreProgression);
     m_barreProgression->style()->polish(m_barreProgression);

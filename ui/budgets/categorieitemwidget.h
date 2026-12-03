@@ -15,9 +15,13 @@ class CategorieItemWidget : public QWidget
     Q_OBJECT
 
 public:
-    explicit CategorieItemWidget(const Categorie& categorie, bool afficherNomCompte = false, QWidget* parent = nullptr);
+    explicit CategorieItemWidget(const Categorie& categorie,
+                                 bool afficherNomCompte = false,
+                                 int periodeMois = 1,
+                                 QWidget* parent = nullptr);
     void setCategorie(const Categorie& categorie);
     void setAfficherNomCompte(bool afficher);
+    void setPeriode(int nbMois);
     int categorieId() const { return m_categorie.id; }
 
 signals:
@@ -28,9 +32,12 @@ private:
     void setupUi();
     void updateAffichage();
     void updateBarreProgression();
+    int consoPeriode() const;      // compteur correspondant à la période
+    int plafondPeriode() const;    // plafond mensuel x nombre de mois
 
     Categorie m_categorie;
     bool m_afficherNomCompte = false;
+    int m_periodeMois = 1;
 
     QLabel* m_pastilleCouleur = nullptr;
     QLabel* m_labelNom = nullptr;

@@ -33,6 +33,7 @@ private:
     QLabel* m_labelCompteActif = nullptr;
     QLabel* m_labelBudgetMensuel = nullptr;
     QLabel* m_labelRestantAAllouer = nullptr;
+    QLabel* m_labelTitreCategories = nullptr;
     QPushButton* m_btnAjouterCategorie = nullptr;
     QScrollArea* m_scrollCategories = nullptr;
     QWidget* m_conteneurCategories = nullptr;

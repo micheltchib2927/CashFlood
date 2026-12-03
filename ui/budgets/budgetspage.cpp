@@ -80,7 +80,7 @@ void BudgetsPage::setupUi()
 
     layoutPrincipal->addWidget(m_carteEnTete);
 
-    // --- Carte "Plafonds mensuels par catégorie" ---
+    // --- Carte "Plafonds par catégorie" ---
     m_carteCategories = new QFrame(this);
     m_carteCategories->setObjectName("carteCategories");
     m_carteCategories->setFrameShape(QFrame::StyledPanel);
@@ -93,13 +93,13 @@ void BudgetsPage::setupUi()
     QHBoxLayout* layoutTitreCarte = new QHBoxLayout();
     layoutTitreCarte->setSpacing(8);
 
-    QLabel* labelTitre = new QLabel("Plafonds mensuels par catégorie", m_carteCategories);
-    labelTitre->setObjectName("labelTitreCategories");
-    QFont fontTitre = labelTitre->font();
+    m_labelTitreCategories = new QLabel("Plafonds mensuels par catégorie", m_carteCategories);
+    m_labelTitreCategories->setObjectName("labelTitreCategories");
+    QFont fontTitre = m_labelTitreCategories->font();
     fontTitre.setPointSize(13);
     fontTitre.setWeight(QFont::Medium);
-    labelTitre->setFont(fontTitre);
-    layoutTitreCarte->addWidget(labelTitre);
+    m_labelTitreCategories->setFont(fontTitre);
+    layoutTitreCarte->addWidget(m_labelTitreCategories);
 
     layoutTitreCarte->addStretch();
 
@@ -136,6 +136,21 @@ void BudgetsPage::chargerCategories()
 {
     viderListeCategories();
 
+    // Période choisie dans la barre du haut : 1, 3, 6 ou 12 mois
+    const int nbMois = (Session::instance().periodeMois() > 0 ? Session::instance().periodeMois() : 1);
+    QString libelleBudget = "Budget mensuel";
+    QString libellePlafonds = "mensuels";
+    if (nbMois == 3) {
+        libelleBudget = "Budget trimestriel";
+        libellePlafonds = "trimestriels";
+    } else if (nbMois == 6) {
+        libelleBudget = "Budget semestriel";
+        libellePlafonds = "semestriels";
+    } else if (nbMois == 12) {
+        libelleBudget = "Budget annuel";
+        libellePlafonds = "annuels";
+    }
+
     QString nomCompte;
     int budgetMensuel = 0;
     int restant = 0;
@@ -170,21 +185,12 @@ void BudgetsPage::chargerCategories()
     }
 
     m_labelCompteActif->setText(nomCompte);
-    // Libellé et montant selon la période choisie dans la barre du haut
-    const int nbMois = Session::instance().periodeMois();   // 1, 3, 6 ou 12
-    QString libelleBudget = "Budget mensuel";
-    if (nbMois == 3) {
-        libelleBudget = "Budget trimestriel";
-    } else if (nbMois == 6) {
-        libelleBudget = "Budget semestriel";
-    } else if (nbMois == 12) {
-        libelleBudget = "Budget annuel";
-    }
     m_labelBudgetMensuel->setText(QString("%1 : %2")
                                       .arg(libelleBudget)
-                                      .arg(Format::montant(budgetMensuel * (nbMois > 0 ? nbMois : 1))));
-
-    m_labelRestantAAllouer->setText(QString("Restant à allouer : %1").arg(Format::montant(restant)));
+                                      .arg(Format::montant(budgetMensuel * nbMois)));
+    m_labelRestantAAllouer->setText(QString("Restant à allouer : %1")
+                                        .arg(Format::montant(restant * nbMois)));
+    m_labelTitreCategories->setText(QString("Plafonds %1 par catégorie").arg(libellePlafonds));
 
     // Récupérer les catégories
     CategorieRepository catRepo;
@@ -200,7 +206,7 @@ void BudgetsPage::chargerCategories()
     bool afficherNomCompte = (m_compteActifId == 0);
 
     for (const Categorie& cat : categories) {
-        CategorieItemWidget* item = new CategorieItemWidget(cat, afficherNomCompte, m_conteneurCategories);
+        CategorieItemWidget* item = new CategorieItemWidget(cat, afficherNomCompte, nbMois, m_conteneurCategories);
         // Insérer avant le stretch
         m_layoutCategories->insertWidget(m_layoutCategories->count() - 1, item);
 
