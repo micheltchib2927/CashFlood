@@ -25,6 +25,7 @@ public:
 private:
     QLineEdit* m_nom = nullptr;
     QSpinBox* m_budget = nullptr;
+    QLabel* m_titre = nullptr;
     QLabel* m_erreur = nullptr;
 };
 

@@ -21,6 +21,7 @@ CompteDialog::CompteDialog(QWidget* parent)
 
     QLabel* titre = new QLabel("Nouveau compte", this);
     titre->setObjectName("titreDialogue");
+    m_titre = titre;
     racine->addWidget(titre);
 
     QLabel* etiquetteNom = new QLabel("Nom du compte", this);
@@ -72,7 +73,9 @@ CompteDialog::CompteDialog(QWidget* parent)
 
 void CompteDialog::setValeurs(const QString& nom, int budgetMensuel)
 {
-    setWindowTitle(nom.isEmpty() ? "Nouveau compte" : "Modifier le compte");
+    const QString titre = nom.isEmpty() ? "Nouveau compte" : "Modifier le compte";
+    setWindowTitle(titre);
+    m_titre->setText(titre);
     m_nom->setText(nom);
     m_budget->setValue(budgetMensuel);
     m_nom->setFocus();
