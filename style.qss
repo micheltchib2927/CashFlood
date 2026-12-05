@@ -1,0 +1,772 @@
+*{
+    font-family: sans-serif;
+}
+
+#pageTitleLabel {
+    font-weight: 800;
+}
+
+NavBar{
+    color: white;
+    background-color: #0F172A;
+}
+
+NavBar QLabel{
+    font-weight: 600;
+    color: white;
+}
+
+NavBar QPushButton{
+    border-radius: 5px;
+    background-color: #B83B2B;
+    min-height: 20px;
+    padding: 15px;
+    font-size: 18px;
+}
+
+TopBar{
+    background-color: #E5E9F0;
+}
+
+/* Accueil */
+QMainWindow,
+QScrollArea,
+QScrollArea > QWidget > QWidget {
+    background-color: #F6F7F9;
+    border: none;
+}
+
+QFrame[class="carte"],
+QFrame#carteBudgetPeriode,
+QFrame#carteDepensePeriode,
+QFrame#carteRestePeriode,
+QFrame#carteGraphiqueMensuel,
+QFrame#carteBudgetComptes,
+QFrame#carteDernieresTransactions {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E9;
+    border-radius: 10px;
+}
+
+QFrame#banniereAlerteBudget,
+QWidget#banniereAlerteBudget {
+    background-color: #FDF2F1;
+    border: 1px solid #F1C8C3;
+    border-left: 4px solid #B83B2B;
+    border-radius: 8px;
+}
+
+QLabel#labelBadgeAlerte {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 3px 8px;
+}
+
+QLabel#labelTexteAlerte {
+    color: #7A2318;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+QLabel#labelTitreKpi {
+    font-size: 12px;
+    font-weight: 600;
+    color: #656D76;
+}
+
+QLabel#labelValeurKpi {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1F2328;
+}
+
+QLabel#labelSousTitreKpi {
+    font-size: 12px;
+    color: #656D76;
+}
+
+QTableWidget,
+QTableView {
+    background-color: #FFFFFF;
+    alternate-background-color: #FAFBFD;
+    border: none;
+    gridline-color: #EEF1F4;
+    selection-background-color: #FDF2F1;
+    selection-color: #1F2328;
+    color: #1F2328;
+}
+
+QHeaderView::section {
+    background-color: #F6F8FA;
+    color: #59636E;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    border-bottom: 1px solid #E2E5E9;
+    padding: 8px 10px;
+}
+
+/* BudgetsPage */
+BudgetsPage {
+    background-color: #F6F7F9;
+}
+
+BudgetsPage QFrame#carteEnTete,
+BudgetsPage QWidget#carteEnTete,
+BudgetsPage QFrame#carteCategories,
+BudgetsPage QWidget#carteCategories {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E9;
+    border-radius: 10px;
+}
+
+QLabel#labelCompteActif {
+    font-size: 12px;
+    font-weight: 600;
+    color: #59636E;
+}
+
+QLabel#labelBudgetMensuel {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1F2328;
+}
+
+QLabel#labelRestantAAllouer {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2E7D5B;
+    background-color: #EDF7F2;
+    border: 1px solid #C6E6D5;
+    border-radius: 6px;
+    padding: 4px 10px;
+}
+
+QLabel#labelTitreCategories {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1F2328;
+}
+
+QPushButton#btnAjouterCategorie {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+
+QPushButton#btnAjouterCategorie:hover {
+    background-color: #9E3022;
+}
+
+QPushButton#btnAjouterCategorie:pressed {
+    background-color: #85271B;
+}
+
+QScrollArea#scrollCategories,
+QWidget#conteneurCategories {
+    background-color: transparent;
+    border: none;
+}
+
+/* CategorieItemWidget & barreProgressionCategorie */
+CategorieItemWidget {
+    background-color: #FFFFFF;
+    border: 1px solid #E6E9ED;
+    border-radius: 8px;
+}
+
+CategorieItemWidget:hover {
+    background-color: #FAFBFD;
+    border-color: #D0D7DE;
+}
+
+QLabel#pastilleCouleur,
+QFrame#pastilleCouleur,
+QWidget#pastilleCouleur {
+    min-width: 12px;
+    max-width: 12px;
+    min-height: 12px;
+    max-height: 12px;
+    border-radius: 6px;
+}
+
+QLabel#labelNomCategorie {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1F2328;
+}
+
+QLabel#labelConsoPlafond {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1F2328;
+}
+
+QLabel#labelSeuilAlerte {
+    font-size: 12px;
+    color: #656D76;
+}
+
+QPushButton#btnModifierCategorie {
+    background-color: #F6F8FA;
+    color: #24292F;
+    border: 1px solid #D0D7DE;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QPushButton#btnModifierCategorie:hover {
+    background-color: #EEF1F4;
+}
+
+QPushButton#btnSupprimerCategorie {
+    background-color: transparent;
+    color: #B83B2B;
+    border: 1px solid #F1C8C3;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QPushButton#btnSupprimerCategorie:hover {
+    background-color: #FDF2F1;
+    border-color: #B83B2B;
+}
+
+QProgressBar#barreProgressionCategorie {
+    background-color: #ECEFF3;
+    border: none;
+    border-radius: 4px;
+    min-height: 8px;
+    max-height: 8px;
+    color: transparent;
+}
+
+QProgressBar#barreProgressionCategorie[alerte="false"]::chunk {
+    background-color: #2E7D5B;
+    border-radius: 4px;
+}
+
+QProgressBar#barreProgressionCategorie[alerte="true"]::chunk {
+    background-color: #B83B2B;
+    border-radius: 4px;
+}
+
+/* CategorieDialog */
+CategorieDialog {
+    background-color: #FFFFFF;
+}
+
+CategorieDialog QLabel {
+    font-size: 13px;
+    font-weight: 500;
+    color: #24292F;
+}
+
+QLineEdit#editNomCategorie,
+QSpinBox#spinPlafond,
+QDoubleSpinBox#spinPlafond,
+QSpinBox#spinSeuilAlerte,
+QComboBox#comboCompteCategorie {
+    background-color: #FFFFFF;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 6px 10px;
+    min-height: 22px;
+    color: #1F2328;
+}
+
+QLineEdit#editNomCategorie:focus,
+QSpinBox#spinPlafond:focus,
+QDoubleSpinBox#spinPlafond:focus,
+QSpinBox#spinSeuilAlerte:focus,
+QComboBox#comboCompteCategorie:focus {
+    border: 1.5px solid #B83B2B;
+}
+
+QLabel#labelMaxPlafond {
+    font-size: 12px;
+    color: #656D76;
+}
+
+QWidget#conteneurCouleurs {
+    background-color: transparent;
+}
+
+QPushButton#pastilleCouleurChoix {
+    min-width: 24px;
+    max-width: 24px;
+    min-height: 24px;
+    max-height: 24px;
+    border-radius: 12px;
+    border: 2px solid transparent;
+}
+
+QPushButton#pastilleCouleurChoix[selectionnee="false"]:hover {
+    border: 2px solid #8C959F;
+}
+
+QPushButton#pastilleCouleurChoix[selectionnee="true"] {
+    border: 2.5px solid #1F2328;
+}
+
+QLabel#labelErreurNom,
+QLabel#labelErreurCouleur,
+QLabel#labelErreurPlafond,
+QLabel#labelErreurCompte,
+QLabel#labelErreurSeuil {
+    color: #C92A2A;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+QPushButton#btnEnregistrer {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+
+QPushButton#btnEnregistrer:hover {
+    background-color: #9E3022;
+}
+
+QPushButton#btnAnnuler {
+    background-color: #F6F8FA;
+    color: #24292F;
+    font-weight: 500;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+
+QPushButton#btnAnnuler:hover {
+    background-color: #EEF1F4;
+}
+
+
+/* ===== ObjectifsPage ===== */
+ObjectifsPage {
+    background-color: #F6F7F9;
+}
+
+QFrame#carteObjectifs {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E9;
+    border-radius: 10px;
+}
+
+QLabel#labelTitreObjectifs {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1F2328;
+}
+
+QPushButton#btnAjouterObjectif {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 14px;
+}
+QPushButton#btnAjouterObjectif:hover { background-color: #9E3022; }
+QPushButton#btnAjouterObjectif:pressed { background-color: #85271B; }
+
+QScrollArea#scrollObjectifs,
+QWidget#conteneurObjectifs {
+    background-color: transparent;
+    border: none;
+}
+
+QLabel#labelVideObjectifs {
+    font-size: 13px;
+    color: #656D76;
+}
+
+/* ===== ObjectifCard ===== */
+ObjectifCard {
+    background-color: #FFFFFF;
+    border: 1px solid #E6E9ED;
+    border-radius: 10px;
+}
+
+QLabel#labelNomObjectif {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1F2328;
+}
+
+QLabel#labelEcheanceObjectif {
+    font-size: 12px;
+    color: #656D76;
+}
+
+QLabel#labelPourcentageObjectif {
+    font-size: 28px;
+    font-weight: 800;
+    color: #1F2328;
+}
+
+QLabel#labelDetailsObjectif {
+    font-size: 12px;
+    color: #656D76;
+}
+
+QProgressBar#barreProgressionObjectif {
+    background-color: #ECEFF3;
+    border: none;
+    border-radius: 4px;
+    min-height: 8px;
+    max-height: 8px;
+    color: transparent;
+}
+QProgressBar#barreProgressionObjectif[atteint="false"]::chunk {
+    background-color: #2E7D5B;
+    border-radius: 4px;
+}
+QProgressBar#barreProgressionObjectif[atteint="true"]::chunk {
+    background-color: #1F6B4A;
+    border-radius: 4px;
+}
+
+QPushButton#btnModifierObjectif {
+    background-color: #F6F8FA;
+    color: #24292F;
+    border: 1px solid #D0D7DE;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+QPushButton#btnModifierObjectif:hover { background-color: #EEF1F4; }
+
+QPushButton#btnAjouterArgentObjectif {
+    background-color: #2E7D5B;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+}
+QPushButton#btnAjouterArgentObjectif:hover { background-color: #25694C; }
+
+QPushButton#btnSupprimerObjectif {
+    background-color: transparent;
+    color: #B83B2B;
+    border: 1px solid #F1C8C3;
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+QPushButton#btnSupprimerObjectif:hover {
+    background-color: #FDF2F1;
+    border-color: #B83B2B;
+}
+
+/* Zone "Ajouter de l'argent" dans la carte */
+QWidget#zoneAjoutArgent {
+    background-color: transparent;
+}
+
+QSpinBox#spinAjoutArgent {
+    background-color: #FFFFFF;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 5px 10px;
+    min-height: 20px;
+    color: #1F2328;
+}
+QSpinBox#spinAjoutArgent:focus { border: 1.5px solid #2E7D5B; }
+
+QPushButton#btnValiderAjout {
+    background-color: #2E7D5B;
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+}
+QPushButton#btnValiderAjout:hover { background-color: #25694C; }
+
+QPushButton#btnAnnulerAjout {
+    background-color: #F6F8FA;
+    color: #24292F;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 6px 12px;
+}
+QPushButton#btnAnnulerAjout:hover { background-color: #EEF1F4; }
+
+QLabel#labelErreurAjout {
+    color: #C92A2A;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* ===== ObjectifDialog ===== */
+ObjectifDialog {
+    background-color: #FFFFFF;
+}
+
+ObjectifDialog QLabel {
+    font-size: 13px;
+    font-weight: 500;
+    color: #24292F;
+}
+
+QLineEdit#editNomObjectif,
+QSpinBox#spinCibleObjectif,
+QSpinBox#spinCotiseObjectif,
+QDateEdit#dateEcheanceObjectif {
+    background-color: #FFFFFF;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 6px 10px;
+    min-height: 22px;
+    color: #1F2328;
+}
+
+QLineEdit#editNomObjectif:focus,
+QSpinBox#spinCibleObjectif:focus,
+QSpinBox#spinCotiseObjectif:focus,
+QDateEdit#dateEcheanceObjectif:focus {
+    border: 1.5px solid #B83B2B;
+}
+
+QSpinBox#spinCotiseObjectif:disabled,
+QDateEdit#dateEcheanceObjectif:disabled {
+    background-color: #F6F8FA;
+    color: #8C959F;
+}
+
+QLabel#labelErreurNomObjectif,
+QLabel#labelErreurCibleObjectif,
+QLabel#labelErreurEcheanceObjectif,
+QLabel#labelErreurCotiseObjectif,
+QLabel#labelErreurGeneraleObjectif {
+    color: #C92A2A;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+QPushButton#btnEnregistrerObjectif {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+QPushButton#btnEnregistrerObjectif:hover { background-color: #9E3022; }
+
+QPushButton#btnAnnulerObjectif {
+    background-color: #F6F8FA;
+    color: #24292F;
+    font-weight: 500;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+QPushButton#btnAnnulerObjectif:hover { background-color: #EEF1F4; }
+
+/* ===== Page Budgets : nom du compte sur chaque ligne ===== */
+QLabel#labelNomCompte {
+    font-size: 11px;
+    color: #656D76;
+}
+
+/* ===================== Membre 2 — Authentification, comptes, clôture ===================== */
+#pageAuth {
+    background-color: #F6F7F9;
+}
+
+QFrame#carteAuth {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E9;
+    border-radius: 14px;
+}
+
+QLabel#titreAuth {
+    font-size: 24px;
+    font-weight: 800;
+    color: #1F2328;
+}
+
+QLabel#sousTitreAuth,
+QLabel#texteAuth {
+    font-size: 13px;
+    color: #656D76;
+}
+
+QLabel#etiquetteAuth {
+    font-size: 12px;
+    font-weight: 600;
+    color: #59636E;
+    padding-top: 4px;
+}
+
+QLineEdit#champAuth,
+QSpinBox#champAuth,
+QComboBox#champAuth {
+    background-color: #FFFFFF;
+    border: 1px solid #D8DDE3;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 14px;
+    color: #1F2328;
+    min-height: 18px;
+}
+
+QLineEdit#champAuth:focus,
+QSpinBox#champAuth:focus,
+QComboBox#champAuth:focus {
+    border: 1.5px solid #B83B2B;
+}
+
+QLabel#erreurAuth,
+QLabel#erreurChampAuth {
+    color: #B83B2B;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QPushButton#btnAuthPrincipal {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+QPushButton#btnAuthPrincipal:hover {
+    background-color: #9E3022;
+}
+
+QPushButton#btnAuthPrincipal:pressed {
+    background-color: #85271B;
+}
+
+QPushButton#btnAuthPrincipal:disabled {
+    background-color: #E6C4BF;
+}
+
+QPushButton#btnAuthSecondaire {
+    background-color: transparent;
+    color: #B83B2B;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 8px;
+}
+
+QPushButton#btnAuthSecondaire:hover {
+    color: #85271B;
+    text-decoration: underline;
+}
+
+QPushButton#lienAuth {
+    background-color: transparent;
+    color: #B83B2B;
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 4px;
+}
+
+QPushButton#lienAuth:hover {
+    text-decoration: underline;
+}
+
+/* Gestion des comptes */
+#pageComptes {
+    background-color: #F6F7F9;
+}
+
+#pageComptes QFrame#carteEnTete,
+#pageComptes QFrame#carteTable {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E5E9;
+    border-radius: 12px;
+}
+
+QLabel#titrePage {
+    font-size: 20px;
+    font-weight: 800;
+    color: #1F2328;
+}
+
+QPushButton#btnOrdreCompte {
+    background-color: #F6F8FA;
+    border: 1px solid #D8DDE3;
+    border-radius: 6px;
+    min-width: 26px;
+    min-height: 26px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1F2328;
+    padding: 0;
+}
+
+QPushButton#btnOrdreCompte:hover {
+    background-color: #EEF1F4;
+}
+
+QPushButton#btnOrdreCompte:disabled {
+    color: #C4CAD1;
+    background-color: #FAFBFD;
+}
+
+QPushButton#btnLienCompte {
+    background-color: transparent;
+    border: none;
+    color: #B83B2B;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 6px;
+}
+
+QPushButton#btnLienCompte:hover {
+    text-decoration: underline;
+}
+
+QPushButton#btnLienDanger {
+    background-color: transparent;
+    border: none;
+    color: #7A2318;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 6px;
+}
+
+QPushButton#btnLienDanger:hover {
+    color: #B83B2B;
+    text-decoration: underline;
+}
+
+/* Dialogues */
+QDialog#dialogueCompte,
+QDialog#dialogueCloture {
+    background-color: #FFFFFF;
+}
+
+QLabel#titreDialogue {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1F2328;
+}

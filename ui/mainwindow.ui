@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1379</width>
+    <height>716</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QStackedWidget" name="racine">
+      <property name="currentIndex">
+       <number>3</number>
+      </property>
+      <widget class="QWidget" name="pageConnexion"/>
+      <widget class="QWidget" name="pageInscription"/>
+      <widget class="QWidget" name="pageMdpOublie"/>
+      <widget class="QWidget" name="coque">
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <property name="spacing">
+         <number>0</number>
+        </property>
+        <property name="leftMargin">
+         <number>0</number>
+        </property>
+        <property name="topMargin">
+         <number>0</number>
+        </property>
+        <property name="rightMargin">
+         <number>0</number>
+        </property>
+        <property name="bottomMargin">
+         <number>0</number>
+        </property>
+        <item>
+         <widget class="NavBar" name="navBar" native="true">
+          <property name="minimumSize">
+           <size>
+            <width>250</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>250</width>
+            <height>16777215</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="verticalLayout">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="TopBar" name="topBar" native="true">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>120</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>120</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QStackedWidget" name="pagesStack">
+            <property name="currentIndex">
+             <number>3</number>
+            </property>
+            <widget class="QWidget" name="pageAccueil">
+             <layout class="QVBoxLayout" name="layout_pageAccueil"/>
+            </widget>
+            <widget class="QWidget" name="pageTransactions">
+             <layout class="QVBoxLayout" name="layout_pageTransactions"/>
+            </widget>
+            <widget class="BudgetsPage" name="pageBudgets">
+             <layout class="QVBoxLayout" name="layout_pageBudgets"/>
+            </widget>
+            <widget class="ObjectifsPage" name="pageObjectifs">
+             <layout class="QVBoxLayout" name="layout_pageObjectifs"/>
+            </widget>
+            <widget class="QWidget" name="pageComptes">
+             <layout class="QVBoxLayout" name="layout_pageComptes"/>
+            </widget>
+            <widget class="QWidget" name="pageParametres">
+             <layout class="QVBoxLayout" name="layout_pageParametres"/>
+            </widget>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>NavBar</class>
+   <extends>QWidget</extends>
+   <header>navbar.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>TopBar</class>
+   <extends>QWidget</extends>
+   <header>topbar.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>BudgetsPage</class>
+   <extends>QWidget</extends>
+   <header>budgetspage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ObjectifsPage</class>
+   <extends>QWidget</extends>
+   <header location="global">objectifspage.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>
