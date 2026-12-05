@@ -28,8 +28,6 @@ int main(int argc, char *argv[])
 
     MainWindow w;
 
-    Session::instance().connecter(1);
-
     w.show();
     return a.exec();
 }

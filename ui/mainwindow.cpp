@@ -9,14 +9,42 @@ MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-    ui->racine->setCurrentWidget(ui->coque);
+    ui->racine->setCurrentWidget(ui->pageConnexion);
     ui->pagesStack->setCurrentIndex(0);
+
+    connect(ui->pageConnexion,
+            &ConnexionPage::allerInscription,
+            this,
+            [this](){
+        ui->racine->setCurrentWidget(ui->pageInscription);
+    });
+
+    connect(ui->pageConnexion,
+            &ConnexionPage::allerMotDePasseOublie,
+            this,
+            [this](){
+        ui->racine->setCurrentWidget(ui->pageMdpOublie);
+    });
+
+    connect(ui->pageInscription,
+            &InscriptionPage::retourConnexion,
+            this,
+            [this](){
+        ui->racine->setCurrentWidget(ui->pageConnexion);
+    });
+
+    connect(ui->pageMdpOublie,
+            &MotDePasseOubliePage::retourConnexion,
+            this,
+            [this](){
+        ui->racine->setCurrentWidget(ui->pageConnexion);
+    });
 
      connect(&Session::instance(),
              &Session::connecte,
              this,
              [this]() {
-        ui->racine->setCurrentWidget(ui->pageAccueil);
+        ui->racine->setCurrentWidget(ui->coque);
         ui->pageBudgets->rafraichir();
         ui->pageObjectifs->rafraichir();
      });

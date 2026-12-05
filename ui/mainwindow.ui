@@ -35,9 +35,9 @@
       <property name="currentIndex">
        <number>3</number>
       </property>
-      <widget class="QWidget" name="pageConnexion"/>
-      <widget class="QWidget" name="pageInscription"/>
-      <widget class="QWidget" name="pageMdpOublie"/>
+      <widget class="ConnexionPage" name="pageConnexion"/>
+      <widget class="InscriptionPage" name="pageInscription"/>
+      <widget class="MotDePasseOubliePage" name="pageMdpOublie"/>
       <widget class="QWidget" name="coque">
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <property name="spacing">
@@ -160,7 +160,25 @@
   <customwidget>
    <class>ObjectifsPage</class>
    <extends>QWidget</extends>
-   <header location="global">objectifspage.h</header>
+   <header>objectifspage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ConnexionPage</class>
+   <extends>QWidget</extends>
+   <header>connexionpage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>InscriptionPage</class>
+   <extends>QWidget</extends>
+   <header>inscriptionpage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>MotDePasseOubliePage</class>
+   <extends>QWidget</extends>
+   <header location="global">motdepasseoubliepage.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
