@@ -25,7 +25,18 @@ HEADERS += \
     $$PWD/goals/objectifdialog.h \
     $$PWD/accounts/comptespage.h \
     $$PWD/accounts/comptedialog.h \
-    $$PWD/dialogs/cloturedialog.h
+    $$PWD/dialogs/cloturedialog.h \
+    $$PWD/AccueilPage.h \
+  
+    $$PWD/CarteChiffre.h \
+   
+    $$PWD/ConsoParCompteWidget.h \
+   
+    $$PWD/GraphiqueMensuel.h \
+   
+    $$PWD/TransactionDialog.h \
+    
+    $$PWD/TransactionsPage.h
 
 SOURCES += \
     $$PWD/mainwindow.cpp \
@@ -42,7 +53,18 @@ SOURCES += \
     $$PWD/goals/objectifdialog.cpp \
     $$PWD/accounts/comptespage.cpp \
     $$PWD/accounts/comptedialog.cpp \
-    $$PWD/dialogs/cloturedialog.cpp
+    $$PWD/dialogs/cloturedialog.cpp \
+    $$PWD/AccueilPage.cpp \
+   
+    $$PWD/CarteChiffre.cpp \
+   
+    $$PWD/ConsoParCompteWidget.cpp \
+   
+    $$PWD/GraphiqueMensuel.cpp \
+   
+    $$PWD/TransactionDialog.cpp \
+    
+    $$PWD/TransactionsPage.cpp
 
 FORMS += \
     $$PWD/mainwindow.ui \
