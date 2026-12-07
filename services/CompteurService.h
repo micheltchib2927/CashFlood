@@ -7,7 +7,7 @@
 #pragma once
 
 #include <QDate>             // QDate : une date calendaire
-#include "models/Operation.h" // struct Operation du Membre 1 (champs : id, compteId, categorieId, type, montant, dateOperation...)
+#include "models/operation.h" // struct Operation du Membre 1 (champs : id, compteId, categorieId, type, montant, dateOperation...)
 
 class CompteurService
 {
