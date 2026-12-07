@@ -1,0 +1,237 @@
+// ============================================================================
+//  OperationService.cpp : voir OperationService.h pour le rôle de la classe.
+// ============================================================================
+#include "services/OperationService.h"
+
+#include <QList>
+#include "core/Database.h"                      // Database::instance().begin() / commit() / rollback()
+#include "core/Format.h"                        // Format::montant(int)
+#include "core/Session.h"                       // utilisateur connecté + signal « données modifiées »
+#include "models/Categorie.h"
+#include "models/Compte.h"
+#include "models/Operation.h"
+#include "repositories/CategorieRepository.h"   // listeParCompte(compteId)
+#include "repositories/CompteRepository.h"      // liste(uid)
+#include "repositories/OperationRepository.h"   // trouver, ajouter, modifier, supprimer
+#include "services/BudgetService.h"             // restantDuMois(...) : règle R3
+#include "services/CompteurService.h"           // mise à jour des 4 compteurs
+#include "services/ResultatRepo.h"              // appeler() : accepte bool / entier / void
+
+namespace {
+
+// Décision d'équipe à confirmer (fiche 5.2, « Dates futures ») : une date future serait comptée
+// à tort dans le compteur mensuel. Tant que l'équipe n'a pas décidé autrement, on les REFUSE.
+// Pour les accepter, il suffit de mettre cette constante à false.
+const bool REFUSER_DATES_FUTURES = true;
+
+const char* const TYPE_DEPENSE = "depense";   // valeur stockée pour une dépense
+const char* const TYPE_REVENU  = "revenu";    // valeur stockée pour un revenu
+
+// Convertit les données du formulaire en structure Operation du Membre 1.
+Operation versOperation(const DonneesOperation& d)
+{
+    Operation op;
+    op.id = d.id;
+    op.compteId = d.compteId;
+    op.categorieId = d.categorieId;
+    op.type = d.type;
+    op.montant = d.montant;
+    op.dateOperation = d.date;
+    op.nomOperation = d.libelle.trimmed();   // espaces superflus retirés
+    op.description = d.description.trimmed();
+    return op;
+}
+
+// Message affiché quand l'écriture en base échoue (rien n'a été enregistré : rollback fait).
+QString messageEchec()
+{
+    return QStringLiteral("L'opération n'a pas pu être enregistrée. Aucune modification n'a été faite, réessayez.");
+}
+
+// Message affiché quand la mise à jour des compteurs échoue (ex. compteur qui deviendrait négatif).
+QString messageCompteurs()
+{
+    return QStringLiteral("Les compteurs de la catégorie sont incohérents : rien n'a été modifié. "
+                          "Utilisez « Recalculer les compteurs » dans les Paramètres, puis réessayez.");
+}
+
+} // namespace (fonctions privées à ce fichier)
+
+QMap<QString, QString> OperationService::valider(const DonneesOperation& d, int operationIdExclue)
+{
+    QMap<QString, QString> erreurs;   // champ -> message ; reste vide si tout est correct
+
+    // --- Date : valide, et pas dans le futur (si la règle est active) ---
+    if (!d.date.isValid())
+        erreurs.insert(QStringLiteral("date"), QStringLiteral("La date est invalide."));
+    else if (REFUSER_DATES_FUTURES && d.date > QDate::currentDate())
+        erreurs.insert(QStringLiteral("date"), QStringLiteral("La date ne peut pas être dans le futur."));
+
+    // --- Libellé : non vide, 60 caractères maximum ---
+    const QString libelle = d.libelle.trimmed();
+    if (libelle.isEmpty())
+        erreurs.insert(QStringLiteral("libelle"), QStringLiteral("Le libellé est obligatoire."));
+    else if (libelle.size() > LIBELLE_MAX)
+        erreurs.insert(QStringLiteral("libelle"),
+                       QStringLiteral("Le libellé ne doit pas dépasser %1 caractères.").arg(LIBELLE_MAX));
+
+    // --- Compte : doit faire partie des comptes de l'utilisateur connecté (R13) ---
+    bool compteValide = false;
+    const QList<Compte> comptes = CompteRepository::liste(Session::instance().utilisateurId());
+    for (const Compte& c : comptes) {
+        if (c.id == d.compteId) { compteValide = true; break; }
+    }
+    if (!compteValide)
+        erreurs.insert(QStringLiteral("compte"), QStringLiteral("Choisissez un de vos comptes."));
+
+    // --- Type : « depense » ou « revenu », obligatoirement ---
+    const bool estDepense = (d.type == QLatin1String(TYPE_DEPENSE));
+    const bool estRevenu  = (d.type == QLatin1String(TYPE_REVENU));
+    if (!estDepense && !estRevenu)
+        erreurs.insert(QStringLiteral("type"), QStringLiteral("Choisissez le type : dépense ou revenu."));
+
+    // --- Catégorie : doit appartenir au compte choisi (la base le refuse aussi par un trigger,
+    //     mais on affiche ici un message clair au lieu de l'erreur SQL) ---
+    if (compteValide) {
+        bool categorieValide = false;
+        const QList<Categorie> categories = CategorieRepository::listeParCompte(d.compteId);
+        for (const Categorie& cat : categories) {
+            if (cat.id == d.categorieId) { categorieValide = true; break; }
+        }
+        if (!categorieValide)
+            erreurs.insert(QStringLiteral("categorie"),
+                           QStringLiteral("Choisissez une catégorie appartenant à ce compte."));
+    }
+
+    // --- Montant : entier strictement positif (R2) ; pour une dépense, au plus le reste du mois (R3) ---
+    if (d.montant <= 0) {
+        erreurs.insert(QStringLiteral("montant"), QStringLiteral("Le montant doit être un entier supérieur à 0."));
+    } else if (estDepense && compteValide && d.date.isValid()) {
+        // Reste du mois du compte à la date de l'opération. En cas de modification, l'opération
+        // elle-même est exclue du calcul (sinon on refuserait des modifications valides).
+        const int restant = BudgetService::restantDuMois(d.compteId, d.date, operationIdExclue);
+        if (d.montant > restant) {
+            const int affiche = restant > 0 ? restant : 0;   // on n'affiche jamais un reste négatif
+            erreurs.insert(QStringLiteral("montant"),
+                           QStringLiteral("Dépense refusée : elle dépasse le reste du mois du compte (%1).")
+                               .arg(Format::montant(affiche)));
+        }
+    }
+
+    return erreurs;
+}
+
+QMap<QString, QString> OperationService::ajouter(const DonneesOperation& d)
+{
+    // 1) Contrôles : on s'arrête dès qu'un champ est incorrect.
+    QMap<QString, QString> erreurs = valider(d, 0);
+    if (!erreurs.isEmpty())
+        return erreurs;
+
+    Operation op = versOperation(d);
+    op.id = 0;                                   // un ajout n'a pas encore d'identifiant
+
+    // 2) UNE seule transaction SQL pour tout (R12) : opération + compteurs.
+    Database& base = Database::instance();
+    if (!ResultatRepo::appeler([&]() { return base.begin(); })) {
+        erreurs.insert(QStringLiteral("general"), messageEchec());
+        return erreurs;
+    }
+
+    bool ok = ResultatRepo::appeler([&]() { return OperationRepository::ajouter(op); });
+    bool compteursOk = true;
+    if (ok) {
+        // Une dépense augmente les compteurs ; un revenu n'y touche pas (géré dans CompteurService).
+        compteursOk = CompteurService::apresAjout(op);
+        ok = compteursOk;
+    }
+
+    if (ok)
+        ok = ResultatRepo::appeler([&]() { return base.commit(); });   // validation définitive
+
+    if (!ok) {
+        ResultatRepo::appeler([&]() { return base.rollback(); });      // on annule TOUT
+        erreurs.insert(QStringLiteral("general"), compteursOk ? messageEchec() : messageCompteurs());
+        return erreurs;
+    }
+
+    // 3) Prévenir les autres pages (Accueil, Budgets...) qu'elles doivent se rafraîchir.
+    Session::instance().notifierDonneesModifiees();
+    return erreurs;   // vide = succès
+}
+
+QMap<QString, QString> OperationService::modifier(const DonneesOperation& d)
+{
+    QMap<QString, QString> erreurs;
+
+    // On recharge l'ancienne opération (le dépôt vérifie qu'elle appartient à l'utilisateur : R13).
+    const Operation ancienne = OperationRepository::trouver(d.id);
+    if (d.id <= 0 || ancienne.id == 0) {
+        erreurs.insert(QStringLiteral("general"), QStringLiteral("Cette opération n'existe plus."));
+        return erreurs;
+    }
+
+    // Contrôles, en excluant l'opération elle-même du calcul du reste du mois (R3).
+    erreurs = valider(d, d.id);
+    if (!erreurs.isEmpty())
+        return erreurs;
+
+    const Operation nouvelle = versOperation(d);
+
+    Database& base = Database::instance();
+    if (!ResultatRepo::appeler([&]() { return base.begin(); })) {
+        erreurs.insert(QStringLiteral("general"), messageEchec());
+        return erreurs;
+    }
+
+    bool ok = ResultatRepo::appeler([&]() { return OperationRepository::modifier(nouvelle); });
+    bool compteursOk = true;
+    if (ok) {
+        // Retrait de l'ancienne valeur puis ajout de la nouvelle (les 4 cas dépense/revenu sont gérés).
+        compteursOk = CompteurService::apresModification(ancienne, nouvelle);
+        ok = compteursOk;
+    }
+
+    if (ok)
+        ok = ResultatRepo::appeler([&]() { return base.commit(); });
+
+    if (!ok) {
+        ResultatRepo::appeler([&]() { return base.rollback(); });
+        erreurs.insert(QStringLiteral("general"), compteursOk ? messageEchec() : messageCompteurs());
+        return erreurs;
+    }
+
+    Session::instance().notifierDonneesModifiees();
+    return erreurs;
+}
+
+QString OperationService::supprimer(int operationId)
+{
+    // On charge l'opération AVANT de la supprimer : il faut connaître sa catégorie, sa date et son montant
+    // pour retirer sa part des compteurs.
+    const Operation op = OperationRepository::trouver(operationId);
+    if (operationId <= 0 || op.id == 0)
+        return QStringLiteral("Cette opération n'existe plus.");
+
+    Database& base = Database::instance();
+    if (!ResultatRepo::appeler([&]() { return base.begin(); }))
+        return messageEchec();
+
+    bool ok = ResultatRepo::appeler([&]() { return OperationRepository::supprimer(operationId); });
+    bool compteursOk = true;
+    if (ok) {
+        compteursOk = CompteurService::apresSuppression(op);   // les compteurs de sa catégorie baissent
+        ok = compteursOk;
+    }
+
+    if (ok)
+        ok = ResultatRepo::appeler([&]() { return base.commit(); });
+
+    if (!ok) {
+        ResultatRepo::appeler([&]() { return base.rollback(); });
+        return compteursOk ? messageEchec() : messageCompteurs();
+    }
+
+    Session::instance().notifierDonneesModifiees();
+    return QString();   // texte vide = succès
+}
