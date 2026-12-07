@@ -111,7 +111,7 @@ bool Database::ouvrir(){
     }
 
     if(!db.tables().isEmpty()){
-        qWarning() << "La table est déjà ouverte";
+        qWarning() << "La table est ouverte et non vide";
         return true;
     }
 
