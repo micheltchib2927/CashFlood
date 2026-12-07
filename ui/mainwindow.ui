@@ -107,7 +107,7 @@
           <item>
            <widget class="QStackedWidget" name="pagesStack">
             <property name="currentIndex">
-             <number>3</number>
+             <number>4</number>
             </property>
             <widget class="QWidget" name="pageAccueil">
              <layout class="QVBoxLayout" name="layout_pageAccueil"/>
@@ -121,7 +121,7 @@
             <widget class="ObjectifsPage" name="pageObjectifs">
              <layout class="QVBoxLayout" name="layout_pageObjectifs"/>
             </widget>
-            <widget class="QWidget" name="pageComptes">
+            <widget class="ComptesPage" name="pageComptes">
              <layout class="QVBoxLayout" name="layout_pageComptes"/>
             </widget>
             <widget class="QWidget" name="pageParametres">
@@ -178,7 +178,13 @@
   <customwidget>
    <class>MotDePasseOubliePage</class>
    <extends>QWidget</extends>
-   <header location="global">motdepasseoubliepage.h</header>
+   <header>motdepasseoubliepage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>ComptesPage</class>
+   <extends>QWidget</extends>
+   <header location="global">comptespage.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
