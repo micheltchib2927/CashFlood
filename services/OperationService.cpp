@@ -4,16 +4,16 @@
 #include "services/OperationService.h"
 
 #include <QList>
-#include "core/Database.h"                      // Database::instance().begin() / commit() / rollback()
-#include "core/Format.h"                        // Format::montant(int)
-#include "core/Session.h"                       // utilisateur connecté + signal « données modifiées »
-#include "models/Categorie.h"
-#include "models/Compte.h"
-#include "models/Operation.h"
-#include "repositories/CategorieRepository.h"   // listeParCompte(compteId)
-#include "repositories/CompteRepository.h"      // liste(uid)
-#include "repositories/OperationRepository.h"   // trouver, ajouter, modifier, supprimer
-#include "services/BudgetService.h"             // restantDuMois(...) : règle R3
+#include "database/databaseFoundations.h"       // Database::baseUnique().begin() / commit() / rollback()
+#include "core/format.h"                        // Format::montant(int)
+#include "core/session.h"                       // utilisateur connecté + signal « données modifiées »
+#include "models/categories.h"
+#include "models/compte.h"
+#include "models/operation.h"
+#include "repositories/categorierepository.h"   // listeParCompte(compteId)
+#include "repositories/compterepository.h"      // liste(uid)
+#include "repositories/operationrepository.h"   // trouver, ajouter, modifier, supprimer
+#include "services/budgetservice.h"             // restantDuMois(...) : règle R3
 #include "services/CompteurService.h"           // mise à jour des 4 compteurs
 #include "services/ResultatRepo.h"              // appeler() : accepte bool / entier / void
 
@@ -77,7 +77,8 @@ QMap<QString, QString> OperationService::valider(const DonneesOperation& d, int 
 
     // --- Compte : doit faire partie des comptes de l'utilisateur connecté (R13) ---
     bool compteValide = false;
-    const QList<Compte> comptes = CompteRepository::liste(Session::instance().utilisateurId());
+    CompteRepository compteRepo;
+    const QList<Compte> comptes = compteRepo.liste(Session::instance().utilisateurId());
     for (const Compte& c : comptes) {
         if (c.id == d.compteId) { compteValide = true; break; }
     }
@@ -94,7 +95,8 @@ QMap<QString, QString> OperationService::valider(const DonneesOperation& d, int 
     //     mais on affiche ici un message clair au lieu de l'erreur SQL) ---
     if (compteValide) {
         bool categorieValide = false;
-        const QList<Categorie> categories = CategorieRepository::listeParCompte(d.compteId);
+        CategorieRepository categorieRepo;
+        const QList<Categorie> categories = categorieRepo.listeParCompte(d.compteId);
         for (const Categorie& cat : categories) {
             if (cat.id == d.categorieId) { categorieValide = true; break; }
         }
@@ -132,13 +134,14 @@ QMap<QString, QString> OperationService::ajouter(const DonneesOperation& d)
     op.id = 0;                                   // un ajout n'a pas encore d'identifiant
 
     // 2) UNE seule transaction SQL pour tout (R12) : opération + compteurs.
-    Database& base = Database::instance();
+    Database& base = Database::baseUnique();
+    OperationRepository operationRepo;
     if (!ResultatRepo::appeler([&]() { return base.begin(); })) {
         erreurs.insert(QStringLiteral("general"), messageEchec());
         return erreurs;
     }
 
-    bool ok = ResultatRepo::appeler([&]() { return OperationRepository::ajouter(op); });
+    bool ok = ResultatRepo::appeler([&]() { return operationRepo.ajouter(op); });
     bool compteursOk = true;
     if (ok) {
         // Une dépense augmente les compteurs ; un revenu n'y touche pas (géré dans CompteurService).
@@ -165,7 +168,8 @@ QMap<QString, QString> OperationService::modifier(const DonneesOperation& d)
     QMap<QString, QString> erreurs;
 
     // On recharge l'ancienne opération (le dépôt vérifie qu'elle appartient à l'utilisateur : R13).
-    const Operation ancienne = OperationRepository::trouver(d.id);
+    OperationRepository operationRepo;
+    const Operation ancienne = operationRepo.trouver(d.id);
     if (d.id <= 0 || ancienne.id == 0) {
         erreurs.insert(QStringLiteral("general"), QStringLiteral("Cette opération n'existe plus."));
         return erreurs;
@@ -178,13 +182,13 @@ QMap<QString, QString> OperationService::modifier(const DonneesOperation& d)
 
     const Operation nouvelle = versOperation(d);
 
-    Database& base = Database::instance();
+    Database& base = Database::baseUnique();
     if (!ResultatRepo::appeler([&]() { return base.begin(); })) {
         erreurs.insert(QStringLiteral("general"), messageEchec());
         return erreurs;
     }
 
-    bool ok = ResultatRepo::appeler([&]() { return OperationRepository::modifier(nouvelle); });
+    bool ok = ResultatRepo::appeler([&]() { return operationRepo.modifier(nouvelle); });
     bool compteursOk = true;
     if (ok) {
         // Retrait de l'ancienne valeur puis ajout de la nouvelle (les 4 cas dépense/revenu sont gérés).
@@ -209,15 +213,16 @@ QString OperationService::supprimer(int operationId)
 {
     // On charge l'opération AVANT de la supprimer : il faut connaître sa catégorie, sa date et son montant
     // pour retirer sa part des compteurs.
-    const Operation op = OperationRepository::trouver(operationId);
+    OperationRepository operationRepo;
+    const Operation op = operationRepo.trouver(operationId);
     if (operationId <= 0 || op.id == 0)
         return QStringLiteral("Cette opération n'existe plus.");
 
-    Database& base = Database::instance();
+    Database& base = Database::baseUnique();
     if (!ResultatRepo::appeler([&]() { return base.begin(); }))
         return messageEchec();
 
-    bool ok = ResultatRepo::appeler([&]() { return OperationRepository::supprimer(operationId); });
+    bool ok = ResultatRepo::appeler([&]() { return operationRepo.supprimer(operationId); });
     bool compteursOk = true;
     if (ok) {
         compteursOk = CompteurService::apresSuppression(op);   // les compteurs de sa catégorie baissent

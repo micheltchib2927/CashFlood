@@ -3,9 +3,9 @@
 // ============================================================================
 #include "services/CompteurService.h"
 
-#include "core/Periode.h"                  // Periode::debut(nbMois, jour) : premier jour de la période en cours
-#include "models/Categorie.h"              // struct Categorie : contient les 4 compteurs
-#include "repositories/CategorieRepository.h" // trouver(id) et majCompteurs(id, m, t, s, a)
+#include "core/periode.h"                  // Periode::debut(nbMois, jour) : premier jour de la période en cours
+#include "models/categories.h"             // struct Categorie : contient les 4 compteurs
+#include "repositories/categorierepository.h" // trouver(id) et majCompteurs(id, m, t, s, a)
 #include "services/ResultatRepo.h"         // appeler() : accepte bool / entier / void
 
 namespace {
@@ -26,7 +26,8 @@ bool CompteurService::appliquerDelta(int categorieId, const QDate& dateOperation
         return true;
 
     // On relit la catégorie (la méthode du dépôt vérifie qu'elle appartient à l'utilisateur connecté : R13).
-    const Categorie categorie = CategorieRepository::trouver(categorieId);
+    CategorieRepository depot;
+    const Categorie categorie = depot.trouver(categorieId);
     if (categorie.id == 0)          // id 0 = catégorie introuvable
         return false;
 
@@ -49,7 +50,7 @@ bool CompteurService::appliquerDelta(int categorieId, const QDate& dateOperation
 
     // Écriture des 4 valeurs en une seule requête (le dépôt ne fait ni begin ni commit).
     return ResultatRepo::appeler([&]() {
-        return CategorieRepository::majCompteurs(categorieId, valeurs[0], valeurs[1], valeurs[2], valeurs[3]);
+        return depot.majCompteurs(categorieId, valeurs[0], valeurs[1], valeurs[2], valeurs[3]);
     });
 }
 
