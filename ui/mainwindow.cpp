@@ -47,6 +47,7 @@ MainWindow::MainWindow(QWidget *parent)
         ui->racine->setCurrentWidget(ui->coque);
         ui->pageBudgets->rafraichir();
         ui->pageObjectifs->rafraichir();
+        ui->pageComptes->rafraichir();
      });
 
      connect(ui->navBar,
@@ -69,6 +70,13 @@ MainWindow::MainWindow(QWidget *parent)
             this,
             [this](int page) {
         afficherPage(page);
+    });
+
+    connect(ui->navBar,
+            &NavBar::decoDemandee,
+            this,
+            [this]() {
+        ui->racine->setCurrentWidget(ui->pageConnexion);
     });
 
 }

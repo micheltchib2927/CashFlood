@@ -142,7 +142,6 @@ bool AuthService::connecter(const QString& nom, const QString& mdp)
         return false;
     }
 
-    qDebug() << "id utilisateur:" << utilisateur.id;
     Session::instance().connecter(utilisateur.id);
     return true;
 }
