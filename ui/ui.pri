@@ -13,6 +13,8 @@ INCLUDEPATH += $$PWD/dialogs
 HEADERS += \
     $$PWD/mainwindow.h \
     $$PWD/navbar.h \
+    $$PWD/parametrespage.h \
+    $$PWD/reinitialiserdialog.h \
     $$PWD/topbar.h \
     $$PWD/auth/connexionpage.h \
     $$PWD/auth/inscriptionpage.h \
@@ -30,6 +32,8 @@ HEADERS += \
 SOURCES += \
     $$PWD/mainwindow.cpp \
     $$PWD/navbar.cpp \
+    $$PWD/parametrespage.cpp \
+    $$PWD/reinitialiserdialog.cpp \
     $$PWD/topbar.cpp \
     $$PWD/auth/connexionpage.cpp \
     $$PWD/auth/inscriptionpage.cpp \
@@ -47,4 +51,6 @@ SOURCES += \
 FORMS += \
     $$PWD/mainwindow.ui \
     $$PWD/navbar.ui \
+    $$PWD/parametrespage.ui \
+    $$PWD/reinitialiserdialog.ui \
     $$PWD/topbar.ui

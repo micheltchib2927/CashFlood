@@ -9,6 +9,10 @@ NavBar::NavBar(QWidget *parent) :
 {
     ui->setupUi(this);
 
+    for(QPushButton *bouton : findChildren<QPushButton*>()){
+        bouton->setCursor(Qt::PointingHandCursor);
+    }
+
     connect( ui->deconnexionButton,
              &QPushButton::clicked,
              this,

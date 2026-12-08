@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QSqlError>
 #include "core/format.h"
+#include "database/databaseFoundations.h"
 
 UtilisateurRepository::UtilisateurRepository(){}
 
@@ -103,6 +104,48 @@ bool UtilisateurRepository::majDerniereCloture(Utilisateur user, QDate newClotur
 
     if (!q.exec()) {
         qWarning() << "ERREUR DE LA MISE A JOUR" << q.lastError().text();
+        return false;
+    }
+    return true;
+}
+
+bool UtilisateurRepository::reinitialiserDonnees(int id){
+    Database& base = Database::baseUnique();
+
+    if(!base.begin()){
+        return false;
+    }
+    QStringList requetes = {
+        "DELETE FROM operation WHERE compte_id IN (SELECT id FROM compte WHERE utilisateur_id = :uid)",
+        "DELETE FROM categorie WHERE compte_id IN (SELECT id FROM compte WHERE utilisateur_id = :uid)",
+        "DELETE FROM objectif WHERE utilisateur_id = :uid"
+    };
+
+    QSqlQuery q;
+    for(QString requete : requetes){
+        q.prepare(requete);
+        q.bindValue(":uid", id);
+
+        if(!q.exec()){
+            qWarning() << "ERREUR DE SUPPRESSION DES DONNEES " << q.lastError().text();
+            base.rollback();
+            return false;
+        }
+    }
+
+    q.prepare("UPDATE utilisateur SET derniere_cloture = :date WHERE id = :uid");
+    q.bindValue(":date", Format::dateSql(QDate::currentDate()));
+    q.bindValue(":uid", id);
+
+    if(!q.exec()){
+        qWarning() << "ERREUR DE SUPPRESSION DES DONNEES " << q.lastError().text();
+        base.rollback();
+        return false;
+    }
+
+    if(!base.commit()){
+        qWarning() << "ERREUR DE COMMIT DE LA SUPPRESSION DES DONNEES " << q.lastError().text();
+        base.rollback();
         return false;
     }
     return true;
