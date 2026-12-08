@@ -8,7 +8,7 @@
 
 #include <QList>
 #include <QWidget>
-#include "services/BudgetService.h"   // struct TotauxMois { QDate mois; int depenses, revenus; }
+#include "services/budgetservice.h"   // struct TotauxMois { QDate mois; int depenses, revenus; }
 
 class GraphiqueMensuel : public QWidget
 {

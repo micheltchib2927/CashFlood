@@ -7,7 +7,7 @@
 #include <QStyle>       // style()->unpolish / polish pour réappliquer le QSS
 #include <QVariant>     // setProperty() exige le type QVariant en Qt 5
 #include <QVBoxLayout>
-#include "core/Format.h"   // Format::montant(int)
+#include "core/format.h"   // Format::montant(int)
 
 CarteChiffre::CarteChiffre(const QString& titre, QWidget* parent)
     : QFrame(parent)

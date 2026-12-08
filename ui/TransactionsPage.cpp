@@ -24,14 +24,14 @@
 #include <QTableWidgetItem>
 #include <QVariant>
 #include <QVBoxLayout>
-#include "core/Format.h"
-#include "core/Palette.h"     // Palette::depense() / Palette::revenu() : rouge et vert de l'équipe (R17)
-#include "core/Session.h"
-#include "models/Categorie.h"
-#include "models/Compte.h"
-#include "repositories/CategorieRepository.h"
-#include "repositories/CompteRepository.h"
-#include "repositories/OperationRepository.h"   // rechercher(FiltresOperations) et struct FiltresOperations
+#include "core/format.h"
+#include "core/palette.h"     // Palette::depense() / Palette::revenu() : rouge et vert de l'équipe (R17)
+#include "core/session.h"
+#include "models/categories.h"
+#include "models/compte.h"
+#include "repositories/categorierepository.h"
+#include "repositories/compterepository.h"
+#include "repositories/operationrepository.h"   // rechercher(FiltresOperations) et struct FiltresOperations
 #include "services/OperationService.h"
 #include "ui/TransactionDialog.h"
 
@@ -172,7 +172,7 @@ void TransactionsPage::remplirFiltreComptes()
     const QSignalBlocker bloque(m_filtreCompte);                // pas de recherche pendant le remplissage
     m_filtreCompte->clear();
     m_filtreCompte->addItem(QStringLiteral("Tous les comptes"), 0);   // donnée 0 = pas de filtre
-    const QList<Compte> comptes = CompteRepository::liste(Session::instance().utilisateurId());
+    const QList<Compte> comptes = CompteRepository().liste(Session::instance().utilisateurId());
     for (const Compte& c : comptes)
         m_filtreCompte->addItem(c.nom, c.id);
     const int position = m_filtreCompte->findData(avant);
@@ -188,8 +188,8 @@ void TransactionsPage::remplirFiltreCategories()
     m_filtreCategorie->addItem(QStringLiteral("Toutes les catégories"), 0);
     // Le filtre catégorie dépend du filtre compte : un compte choisi = ses catégories seulement.
     const QList<Categorie> categories = (compteId > 0)
-        ? CategorieRepository::listeParCompte(compteId)
-        : CategorieRepository::listeParUtilisateur(Session::instance().utilisateurId());
+        ? CategorieRepository().listeParCompte(compteId)
+        : CategorieRepository().listeParUtilisateur(Session::instance().utilisateurId());
     for (const Categorie& cat : categories)
         m_filtreCategorie->addItem(pastille(cat.couleur), cat.nom, cat.id);
     const int position = m_filtreCategorie->findData(avant);
@@ -225,7 +225,7 @@ void TransactionsPage::rechercher()
     filtres.compteId = m_filtreCompte->currentData().toInt();
     filtres.type = m_filtreType->currentData().toString();
     filtres.categorieId = m_filtreCategorie->currentData().toInt();
-    m_lignes = OperationRepository::rechercher(filtres);   // déjà triées du plus récent au plus ancien
+    m_lignes = OperationRepository().rechercher(filtres);   // déjà triées du plus récent au plus ancien
     afficher();
 }
 

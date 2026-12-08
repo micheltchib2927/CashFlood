@@ -11,7 +11,7 @@
 
 #include <QList>
 #include <QWidget>
-#include "models/OperationVue.h"   // OperationVue : une opération + nom du compte + nom/couleur de la catégorie
+#include "models/operationvue.h"   // OperationVue : une opération + nom du compte + nom/couleur de la catégorie
 
 class QComboBox;
 class QLabel;

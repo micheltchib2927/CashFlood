@@ -8,7 +8,7 @@
 #include <QProgressBar>
 #include <QVariant>      // setProperty() en Qt 5
 #include <QVBoxLayout>
-#include "core/Format.h"
+#include "core/format.h"
 
 ConsoParCompteWidget::ConsoParCompteWidget(QWidget* parent)
     : QWidget(parent)

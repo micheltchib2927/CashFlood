@@ -20,13 +20,13 @@
 #include <QStyle>
 #include <QVariant>
 #include <QVBoxLayout>
-#include "core/Format.h"
-#include "core/Session.h"
-#include "models/Categorie.h"
-#include "models/Compte.h"
-#include "repositories/CategorieRepository.h"
-#include "repositories/CompteRepository.h"
-#include "services/BudgetService.h"
+#include "core/format.h"
+#include "core/session.h"
+#include "models/categories.h"
+#include "models/compte.h"
+#include "repositories/categorierepository.h"
+#include "repositories/compterepository.h"
+#include "services/budgetservice.h"
 
 namespace {
 
@@ -179,7 +179,7 @@ void TransactionDialog::ajouterChamp(QVBoxLayout* colonne, const QString& titre,
 void TransactionDialog::chargerComptes()
 {
     // Les comptes de l'utilisateur connecté, triés par position (R13 : le dépôt filtre par utilisateur).
-    const QList<Compte> comptes = CompteRepository::liste(Session::instance().utilisateurId());
+    const QList<Compte> comptes = CompteRepository().liste(Session::instance().utilisateurId());
     const QSignalBlocker bloque(m_compte);   // évite de déclencher remplirCategories() pendant le remplissage
     m_compte->clear();
     for (const Compte& c : comptes)
@@ -191,7 +191,7 @@ void TransactionDialog::remplirCategories()
     const int compteId = m_compte->currentData().toInt();
     const int categorieAvant = m_categorie->currentData().toInt();   // pour garder le choix si possible
     m_categorie->clear();
-    const QList<Categorie> categories = CategorieRepository::listeParCompte(compteId);
+    const QList<Categorie> categories = CategorieRepository().listeParCompte(compteId);
     for (const Categorie& cat : categories)
         m_categorie->addItem(pastille(cat.couleur), cat.nom, cat.id);
     const int position = m_categorie->findData(categorieAvant);

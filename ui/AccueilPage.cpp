@@ -18,16 +18,16 @@
 #include <QTableWidgetItem>
 #include <QVariant>
 #include <QVBoxLayout>
-#include "core/Format.h"
-#include "core/Palette.h"
-#include "core/Session.h"
-#include "models/Categorie.h"
-#include "models/Compte.h"
-#include "models/OperationVue.h"
-#include "repositories/CategorieRepository.h"
-#include "repositories/CompteRepository.h"
-#include "repositories/OperationRepository.h"   // derniers(compteId, n)
-#include "services/BudgetService.h"             // chiffres, categoriesEnAlerte, totauxParMois
+#include "core/format.h"
+#include "core/palette.h"
+#include "core/session.h"
+#include "models/categories.h"
+#include "models/compte.h"
+#include "models/operationvue.h"
+#include "repositories/categorierepository.h"
+#include "repositories/compterepository.h"
+#include "repositories/operationrepository.h"   // derniers(compteId, n)
+#include "services/budgetservice.h"             // chiffres, categoriesEnAlerte, totauxParMois
 #include "ui/CarteChiffre.h"
 #include "ui/ConsoParCompteWidget.h"
 #include "ui/GraphiqueMensuel.h"
@@ -165,6 +165,10 @@ AccueilPage::AccueilPage(QWidget* parent)
     colonne->addStretch();   // si la page est courte, le vide reste en bas
 
     rafraichir();            // premier remplissage
+    // Se mettre à jour quand les données, le compte actif ou la période changent
+    connect(&Session::instance(), &Session::donneesModifiees, this, &AccueilPage::rafraichir);
+    connect(&Session::instance(), &Session::compteActifChange, this, &AccueilPage::rafraichir);
+    connect(&Session::instance(), &Session::periodeChange, this, &AccueilPage::rafraichir);
 }
 
 void AccueilPage::rafraichir()
@@ -202,7 +206,7 @@ void AccueilPage::rafraichirAlertes()
         QString nom = cat.nom;
         if (compteActif == 0) {
             // En vue « Tous les comptes », on précise le compte de la catégorie.
-            const Compte compte = CompteRepository::trouver(cat.compteId);
+            const Compte compte = CompteRepository().trouver(cat.compteId);
             nom += QStringLiteral(" (") + compte.nom + QStringLiteral(")");
         }
         // Pourcentage de la consommation mensuelle par rapport au plafond (calcul en 64 bits).
@@ -246,7 +250,7 @@ void AccueilPage::rafraichirConsoParCompte()
     const int periode = Session::instance().periodeMois();
     QList<LigneConso> lignes;
     // Tous les comptes de l'utilisateur, quel que soit le compte actif de la barre du haut.
-    const QList<Compte> comptes = CompteRepository::liste(Session::instance().utilisateurId());
+    const QList<Compte> comptes = CompteRepository().liste(Session::instance().utilisateurId());
     for (const Compte& compte : comptes) {
         LigneConso ligne;
         ligne.nom = compte.nom;
@@ -261,7 +265,7 @@ void AccueilPage::rafraichirConsoParCompte()
 void AccueilPage::rafraichirDernieres()
 {
     // Les 5 opérations les plus récentes du compte actif (ou de tous les comptes).
-    const QList<OperationVue> dernieres = OperationRepository::derniers(Session::instance().compteActifId(), 5);
+    const QList<OperationVue> dernieres = OperationRepository().derniers(Session::instance().compteActifId(), 5);
 
     m_dernieres->setRowCount(0);
     m_dernieres->setRowCount(dernieres.size());

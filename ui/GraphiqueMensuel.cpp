@@ -7,7 +7,7 @@
 #include <QPainter>
 #include <QPalette>
 #include <QtGlobal>
-#include "core/Palette.h"   // Palette::depense() et Palette::revenu() : les seules couleurs « métier » (R17)
+#include "core/palette.h"   // Palette::depense() et Palette::revenu() : les seules couleurs « métier » (R17)
 
 namespace {
 

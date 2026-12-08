@@ -9,7 +9,7 @@
 #include <QDialog>
 #include <QMap>
 #include <QString>
-#include "models/Operation.h"          // struct Operation (opération à modifier)
+#include "models/operation.h"          // struct Operation (opération à modifier)
 #include "services/OperationService.h" // struct DonneesOperation
 
 class QComboBox;
