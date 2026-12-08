@@ -8,7 +8,10 @@ HEADERS += \
     $$PWD/objectifservice.h \
     $$PWD/authservice.h \
     $$PWD/compteservice.h \
-    $$PWD/clotureservice.h
+    $$PWD/clotureservice.h \
+    $$PWD/CompteurService.h \
+    $$PWD/OperationService.h \
+    $$PWD/ResultatRepo.h
 
 SOURCES += \
     $$PWD/budgetservice.cpp \
@@ -17,4 +20,6 @@ SOURCES += \
     $$PWD/objectifservice.cpp \
     $$PWD/authservice.cpp \
     $$PWD/compteservice.cpp \
-    $$PWD/clotureservice.cpp
+    $$PWD/clotureservice.cpp \
+    $$PWD/CompteurService.cpp \
+    $$PWD/OperationService.cpp
