@@ -31,6 +31,7 @@
 #include "ui/CarteChiffre.h"
 #include "ui/ConsoParCompteWidget.h"
 #include "ui/GraphiqueMensuel.h"
+#include "ui/GraphiqueRepartition.h"
 
 namespace {
 
@@ -141,6 +142,13 @@ AccueilPage::AccueilPage(QWidget* parent)
     milieu->addWidget(blocConso, 2);
     colonne->addLayout(milieu);
 
+    // --- Répartition dépenses / revenus de la période (donut) ---
+    QVBoxLayout* corpsRepartition = nullptr;
+    QFrame* blocRepartition = creerBloc(QStringLiteral("Répartition dépenses / revenus"), corpsRepartition, contenu);
+    m_repartition = new GraphiqueRepartition(blocRepartition);
+    corpsRepartition->addWidget(m_repartition, 1);
+    colonne->addWidget(blocRepartition);
+
     // --- Bloc 5 : dernières transactions ---
     QVBoxLayout* corpsDernieres = nullptr;
     QFrame* blocDernieres = creerBloc(QStringLiteral("Dernières transactions"), corpsDernieres, contenu);
@@ -243,7 +251,15 @@ void AccueilPage::rafraichirGraphique()
     // Une paire de barres par mois de la période en cours (12 au plus).
     m_graphique->setDonnees(BudgetService::totauxParMois(Session::instance().compteActifId(),
                                                          Session::instance().periodeMois()));
+
+    const Chiffres c = BudgetService::chiffres(Session::instance().compteActifId(),
+                                               Session::instance().periodeMois());
+    if (m_repartition) {
+        m_repartition->setDonnees(c.depenses, c.revenus);
+    }
 }
+
+
 
 void AccueilPage::rafraichirConsoParCompte()
 {

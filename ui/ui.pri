@@ -29,6 +29,7 @@ HEADERS += \
     $$PWD/CarteChiffre.h \
     $$PWD/ConsoParCompteWidget.h \
     $$PWD/GraphiqueMensuel.h \
+    $$PWD/GraphiqueRepartition.h \
     $$PWD/TransactionDialog.h \
     $$PWD/TransactionsPage.h
 
@@ -52,6 +53,7 @@ SOURCES += \
     $$PWD/CarteChiffre.cpp \
     $$PWD/ConsoParCompteWidget.cpp \
     $$PWD/GraphiqueMensuel.cpp \
+    $$PWD/GraphiqueRepartition.cpp \
     $$PWD/TransactionDialog.cpp \
     $$PWD/TransactionsPage.cpp
 

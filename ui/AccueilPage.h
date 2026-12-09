@@ -17,6 +17,7 @@ class QLabel;
 class QPushButton;
 class QTableWidget;
 class QVBoxLayout;
+class GraphiqueRepartition;
 
 class AccueilPage : public QWidget
 {
@@ -41,6 +42,7 @@ private:
     CarteChiffre*         m_carteConsomme = nullptr; // consommé
     CarteChiffre*         m_carteRestant = nullptr;  // restant
     GraphiqueMensuel*     m_graphique = nullptr;     // barres par mois
+    GraphiqueRepartition* m_repartition = nullptr;   // donut dépenses / revenus
     ConsoParCompteWidget* m_conso = nullptr;         // une barre par compte
     QTableWidget*         m_dernieres = nullptr;     // 5 dernières transactions
     QLabel*               m_aucuneTransaction = nullptr; // message si aucune transaction
