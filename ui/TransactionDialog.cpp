@@ -27,6 +27,7 @@
 #include "repositories/categorierepository.h"
 #include "repositories/compterepository.h"
 #include "services/budgetservice.h"
+#include "core/periode.h"
 
 namespace {
 
@@ -98,6 +99,11 @@ void TransactionDialog::construire()
     m_date = new QDateEdit(QDate::currentDate(), this);
     m_date->setCalendarPopup(true);
     m_date->setDisplayFormat(QStringLiteral("dd/MM/yyyy"));
+    // Dates autorisées : du premier jour de la période en cours (barre du haut) à aujourd'hui
+    int nbMoisPeriode = Session::instance().periodeMois();
+    if (nbMoisPeriode <= 0)
+        nbMoisPeriode = 1;
+    m_date->setDateRange(Periode::debut(nbMoisPeriode), QDate::currentDate());
     ajouterChamp(colonne, QStringLiteral("Date"), m_date, QStringLiteral("date"));
 
     // --- Libellé : 60 caractères maximum (cahier 4.8) ---
@@ -211,6 +217,12 @@ void TransactionDialog::prereplir(const Operation& op)
         m_categorie->setCurrentIndex(positionCategorie);
 
     (op.type == QLatin1String("revenu") ? m_revenu : m_depense)->setChecked(true);
+    // Une ancienne opération reste modifiable : on élargit la plage jusqu'à sa date,
+    // sinon Qt changerait sa date en silence.
+    if (op.dateOperation < m_date->minimumDate())
+        m_date->setMinimumDate(op.dateOperation);
+    if (op.dateOperation > m_date->maximumDate())
+        m_date->setMaximumDate(op.dateOperation);
     m_date->setDate(op.dateOperation);
     m_libelle->setText(op.nomOperation);
     m_montant->setValue(op.montant);

@@ -138,12 +138,8 @@ QMap<QString, QString> OperationService::valider(const DonneesOperation& d, int 
 
         // 1) Reste du mois du compte. L'ancienne version de l'opération est déjà dedans :
         //    en modification, on la rend avant de comparer (même compte, même mois).
-        int restant = BudgetService::restantDuMois(d.compteId, d.date, 0);
-        if (ancienneEstDepense && ancienne.compteId == d.compteId
-            && ancienne.dateOperation.year() == d.date.year()
-            && ancienne.dateOperation.month() == d.date.month()) {
-            restant += ancienne.montant;
-        }
+
+         const int restant = BudgetService::restantDuMois(d.compteId, d.date, operationIdExclue);
 
         if (d.montant > restant) {
             const int affiche = restant > 0 ? restant : 0;   // jamais de reste négatif affiché
