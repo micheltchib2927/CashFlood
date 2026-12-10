@@ -36,7 +36,7 @@ TopBar{
     background-color: #E5E9F0;
 }
 
-/* Accueil */
+/*Accueil*/
 QMainWindow,
 QScrollArea,
 QScrollArea > QWidget > QWidget {
@@ -45,55 +45,60 @@ QScrollArea > QWidget > QWidget {
 }
 
 QFrame[class="carte"],
-QFrame#carteBudgetPeriode,
-QFrame#carteDepensePeriode,
-QFrame#carteRestePeriode,
-QFrame#carteGraphiqueMensuel,
-QFrame#carteBudgetComptes,
-QFrame#carteDernieresTransactions {
+QFrame#blocAccueil,
+QFrame#carteChiffre {
     background-color: #FFFFFF;
     border: 1px solid #E2E5E9;
     border-radius: 10px;
 }
 
-QFrame#banniereAlerteBudget,
-QWidget#banniereAlerteBudget {
+QFrame#bandeauAlerte {
     background-color: #FDF2F1;
     border: 1px solid #F1C8C3;
     border-left: 4px solid #B83B2B;
     border-radius: 8px;
 }
 
-QLabel#labelBadgeAlerte {
-    background-color: #B83B2B;
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 700;
-    border-radius: 4px;
-    padding: 3px 8px;
+QFrame#bandeauAlerte QLabel#titreBloc {
+    color: #7A2318;
 }
 
-QLabel#labelTexteAlerte {
+QLabel#texteBandeau {
     color: #7A2318;
     font-size: 13px;
     font-weight: 500;
 }
 
-QLabel#labelTitreKpi {
+QLabel#carteTitre {
     font-size: 12px;
     font-weight: 600;
     color: #656D76;
 }
 
-QLabel#labelValeurKpi {
+QLabel#carteValeur {
     font-size: 22px;
     font-weight: 700;
     color: #1F2328;
 }
 
-QLabel#labelSousTitreKpi {
+QLabel#carteValeur[ton="depense"] { color: #B83B2B; }
+QLabel#carteValeur[ton="restant"] { color: #2E7D5B; }
+
+QLabel#carteSousTitre,
+QLabel#texteDiscret {
     font-size: 12px;
     color: #656D76;
+}
+
+ConsoParCompteWidget QProgressBar {
+    background-color: #ECEFF3;
+    border: none;
+    border-radius: 4px;
+}
+
+ConsoParCompteWidget QProgressBar::chunk {
+    background-color: #2E7D5B;
+    border-radius: 4px;
 }
 
 QTableWidget,
@@ -153,7 +158,8 @@ QLabel#labelRestantAAllouer {
     padding: 4px 10px;
 }
 
-QLabel#labelTitreCategories {
+QLabel#labelTitreCategories,
+QLabel#titreBloc{
     font-size: 16px;
     font-weight: 700;
     color: #1F2328;
@@ -210,7 +216,8 @@ QLabel#labelNomCategorie {
     color: #1F2328;
 }
 
-QLabel#labelConsoPlafond {
+QLabel#labelConsoPlafond,
+QLabel#nomCompteConso {
     font-size: 13px;
     font-weight: 600;
     color: #1F2328;
@@ -264,7 +271,8 @@ QProgressBar#barreProgressionCategorie[alerte="false"]::chunk {
     border-radius: 4px;
 }
 
-QProgressBar#barreProgressionCategorie[alerte="true"]::chunk {
+QProgressBar#barreProgressionCategorie[alerte="true"]::chunk,
+ConsoParCompteWidget QProgressBar[alerte="true"]::chunk {
     background-color: #B83B2B;
     border-radius: 4px;
 }
@@ -700,7 +708,7 @@ QPushButton#lienAuth:hover {
     text-decoration: underline;
 }
 
-/* Gestion des comptes */
+/* QProgressBar des comptes */
 #pageComptes {
     background-color: #F6F7F9;
 }
@@ -739,7 +747,8 @@ QPushButton#btnOrdreCompte:disabled {
     background-color: #FAFBFD;
 }
 
-QPushButton#btnLienCompte {
+QPushButton#btnLienCompte,
+QPushButton[lien="true"] {
     background-color: transparent;
     border: none;
     color: #B83B2B;
@@ -748,7 +757,8 @@ QPushButton#btnLienCompte {
     padding: 4px 6px;
 }
 
-QPushButton#btnLienCompte:hover {
+QPushButton#btnLienCompte:hover,
+QPushButton[lien="true"]:hover {
     text-decoration: underline;
 }
 
@@ -858,7 +868,7 @@ ReinitialiserDialog QLabel {
     color: #1F2328;
     font-size: 24px;
     font-weight: 600;
-    background-color: #e0dada;
+    background-color: #f2eeed;
     border-radius: 10px;
 }
 
@@ -873,3 +883,55 @@ ParametresPage QLabel#reinitialisationSuccessLabel { color: #2E7D5B; }
 
 ReinitialiserDialog { background-color: #FFFFFF; }
 ReinitialiserDialog QLabel { color: #1F2328; }
+
+/*TransactionsPage*/
+
+TransactionsPage QPushButton {
+    background-color: #F6F8FA;
+    color: #24292F;
+    font-weight: 500;
+    border: 1px solid #D0D7DE;
+    border-radius: 6px;
+    padding: 8px 16px;
+}
+
+TransactionsPage QPushButton:hover {
+    background-color: #EEF1F4;
+}
+
+TransactionsPage QPushButton:disabled {
+    color: #8C959F;
+    background-color: #FAFBFD;
+}
+
+TransactionsPage QPushButton[principal="true"] {
+    background-color: #B83B2B;
+    color: #FFFFFF;
+    font-weight: 600;
+    border: none;
+}
+
+TransactionsPage QPushButton[principal="true"]:hover {
+    background-color: #9E3022;
+}
+
+TransactionsPage QPushButton[principal="true"]:pressed {
+    background-color: #85271B;
+}
+
+TransactionsPage QTableWidget QPushButton {
+    border-radius: 5px;
+    padding: 5px 10px;
+    font-size: 12px;
+}
+
+TransactionsPage QPushButton[danger="true"] {
+    background-color: transparent;
+    color: #B83B2B;
+    border: 1px solid #F1C8C3;
+}
+
+TransactionsPage QPushButton[danger="true"]:hover {
+    background-color: #FDF2F1;
+    border-color: #B83B2B;
+}

@@ -59,7 +59,7 @@ bool Database::creationSchemaVide(){
     return true;
 }
 
-bool Database::insertionDonneesExemples(){
+/*bool Database::insertionDonneesExemples(){
     QFile f(":/database/sampleData.sql");
     if(!f.open(QIODevice::ReadOnly | QIODevice::Text)){
         qWarning() << "Lecture impossible " << f.errorString();
@@ -89,7 +89,7 @@ bool Database::insertionDonneesExemples(){
         qWarning() << "Impossible d'envoyer les transactions";
     }
     return true;
-}
+}*/
 
 bool Database::ouvrir(){
 
@@ -120,10 +120,10 @@ bool Database::ouvrir(){
         return false;
     }
 
-    if(!insertionDonneesExemples()){
+    /*if(!insertionDonneesExemples()){
         qWarning() << "Erreur d'insertion des données";
         return false;
-    }
+    }*/
 
     return true;
 }

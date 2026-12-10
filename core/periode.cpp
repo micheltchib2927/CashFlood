@@ -30,15 +30,6 @@ QString Periode::colonneCompteur(int nbMois){
 QList<QDate> Periode::moisDeLaPeriode(int nbMois, const QDate &jour){
     QList<QDate> liste;
 
-<<<<<<< HEAD
-    if(!(nbMois == 1 || nbMois == 3 || nbMois == 6 || nbMois == 12)){
-=======
-    /*
-    if(nbMois == 1 || nbMois == 3 || nbMois == 6 || nbMois == 12){
->>>>>>> origin/membre3/corrections-pages
-        return liste;
-    }*/
-
     if(!(nbMois == 1 || nbMois == 3 || nbMois == 6 || nbMois == 12)){
         return liste;
     }

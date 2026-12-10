@@ -15,7 +15,7 @@ public:
 private:
     Database() = default;
     bool creationSchemaVide();
-    bool insertionDonneesExemples();
+    //bool insertionDonneesExemples();
     QSqlDatabase db;
 };
 
