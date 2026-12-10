@@ -32,14 +32,29 @@ QMap<QString, QString> CategorieService::valider(const DonneesCategorie& d)
     }
 
     // plafond : entier > 0
+    // plafond : entier > 0
     if (d.plafond <= 0) {
         erreurs["plafond"] = "Le plafond doit être strictement positif.";
     }
-    // plafond : <= BudgetService::restantAAllouer(compteId, d.id)
     else {
         int restant = BudgetService::restantAAllouer(d.compteId, d.id);
         if (d.plafond > restant) {
             erreurs["plafond"] = QString("Le plafond dépasse le budget restant à allouer (%1).").arg(Format::montant(restant));
+        }
+        else if (d.id > 0) {
+            // Modification : le plafond ne peut pas être inférieur à ce qui est déjà dépensé.
+            const Categorie actuelle = CategorieRepository().trouver(d.id);
+            if (actuelle.id != 0) {
+                int minimum = actuelle.consoMensuelle;
+                minimum = qMax(minimum, (actuelle.consoTrimestrielle + 2) / 3);
+                minimum = qMax(minimum, (actuelle.consoSemestrielle + 5) / 6);
+                minimum = qMax(minimum, (actuelle.consoAnnuelle + 11) / 12);
+                // Un plafond laissé tel quel reste accepté, pour pouvoir changer seulement le nom ou la couleur.
+                if (d.plafond < minimum && d.plafond != actuelle.plafond) {
+                    erreurs["plafond"] = QString("Le plafond ne peut pas être inférieur aux dépenses déjà faites : au moins %1 par mois.")
+                                             .arg(Format::montant(minimum));
+                }
+            }
         }
     }
 

@@ -81,7 +81,7 @@ void TopBar::setTitre(QString title){
 }
 
 void TopBar::desactiverChangement(int page){
-    if(page == 4 || page == 5){
+    if(page == 3 || page == 4 || page == 5){
         ui->periodeSelection->setDisabled(true);
         ui->compteSelection->setDisabled(true);
     }
