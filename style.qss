@@ -597,7 +597,6 @@ QLabel#labelNomCompte {
     color: #656D76;
 }
 
-/* ===================== Membre 2 — Authentification, comptes, clôture ===================== */
 #pageAuth {
     background-color: #F6F7F9;
 }

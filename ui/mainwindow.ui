@@ -107,12 +107,12 @@
           <item>
            <widget class="QStackedWidget" name="pagesStack">
             <property name="currentIndex">
-             <number>5</number>
+             <number>0</number>
             </property>
-            <widget class="QWidget" name="pageAccueil">
+            <widget class="AccueilPage" name="pageAccueil">
              <layout class="QVBoxLayout" name="layout_pageAccueil"/>
             </widget>
-            <widget class="QWidget" name="pageTransactions">
+            <widget class="TransactionsPage" name="pageTransactions">
              <layout class="QVBoxLayout" name="layout_pageTransactions"/>
             </widget>
             <widget class="BudgetsPage" name="pageBudgets">
@@ -184,13 +184,25 @@
   <customwidget>
    <class>ComptesPage</class>
    <extends>QWidget</extends>
-   <header>comptespage.h</header>
+   <header location="global">comptespage.h</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>ParametresPage</class>
    <extends>QWidget</extends>
-   <header location="global">parametrespage.h</header>
+   <header>parametrespage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AccueilPage</class>
+   <extends>QWidget</extends>
+   <header location="global">accueilpage.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>TransactionsPage</class>
+   <extends>QWidget</extends>
+   <header>transactionspage.h</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
