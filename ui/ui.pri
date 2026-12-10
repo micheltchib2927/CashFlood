@@ -1,4 +1,3 @@
-
 INCLUDEPATH += $$PWD
 INCLUDEPATH += $$PWD/auth
 INCLUDEPATH += $$PWD/components
@@ -13,6 +12,8 @@ INCLUDEPATH += $$PWD/dialogs
 HEADERS += \
     $$PWD/mainwindow.h \
     $$PWD/navbar.h \
+    $$PWD/parametrespage.h \
+    $$PWD/reinitialiserdialog.h \
     $$PWD/topbar.h \
     $$PWD/auth/connexionpage.h \
     $$PWD/auth/inscriptionpage.h \
@@ -25,11 +26,20 @@ HEADERS += \
     $$PWD/goals/objectifdialog.h \
     $$PWD/accounts/comptespage.h \
     $$PWD/accounts/comptedialog.h \
-    $$PWD/dialogs/cloturedialog.h
+    $$PWD/dialogs/cloturedialog.h \
+    $$PWD/AccueilPage.h \
+    $$PWD/CarteChiffre.h \
+    $$PWD/ConsoParCompteWidget.h \
+    $$PWD/GraphiqueMensuel.h \
+    $$PWD/GraphiqueRepartition.h \
+    $$PWD/TransactionDialog.h \
+    $$PWD/TransactionsPage.h
 
 SOURCES += \
     $$PWD/mainwindow.cpp \
     $$PWD/navbar.cpp \
+    $$PWD/parametrespage.cpp \
+    $$PWD/reinitialiserdialog.cpp \
     $$PWD/topbar.cpp \
     $$PWD/auth/connexionpage.cpp \
     $$PWD/auth/inscriptionpage.cpp \
@@ -42,9 +52,18 @@ SOURCES += \
     $$PWD/goals/objectifdialog.cpp \
     $$PWD/accounts/comptespage.cpp \
     $$PWD/accounts/comptedialog.cpp \
-    $$PWD/dialogs/cloturedialog.cpp
+    $$PWD/dialogs/cloturedialog.cpp \
+    $$PWD/AccueilPage.cpp \
+    $$PWD/CarteChiffre.cpp \
+    $$PWD/ConsoParCompteWidget.cpp \
+    $$PWD/GraphiqueMensuel.cpp \
+    $$PWD/GraphiqueRepartition.cpp \
+    $$PWD/TransactionDialog.cpp \
+    $$PWD/TransactionsPage.cpp
 
 FORMS += \
     $$PWD/mainwindow.ui \
     $$PWD/navbar.ui \
+    $$PWD/parametrespage.ui \
+    $$PWD/reinitialiserdialog.ui \
     $$PWD/topbar.ui

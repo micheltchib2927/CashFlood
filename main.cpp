@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
         a.setStyleSheet(QString::fromUtf8(file.readAll()));
     }
     else {
-        qWarning() << "Impossible de charger le fichier QSS :";
+        qWarning() << "Impossible de charger le fichier QSS";
     }
 
     MainWindow w;

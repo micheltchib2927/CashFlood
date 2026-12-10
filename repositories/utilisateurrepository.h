@@ -12,6 +12,7 @@ public:
     bool majBudgetMensuel(Utilisateur u, int newBudget);
     bool majMotDePasse(Utilisateur u, QString newPassword);
     bool majDerniereCloture(Utilisateur u, QDate newCloture);
+    bool reinitialiserDonnees(int id);
     bool supprimer(int id);
 };
 

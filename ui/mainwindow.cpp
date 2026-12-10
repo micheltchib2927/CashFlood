@@ -48,6 +48,21 @@ MainWindow::MainWindow(QWidget *parent)
         ui->pageBudgets->rafraichir();
         ui->pageObjectifs->rafraichir();
         ui->pageComptes->rafraichir();
+        ui->pageParametres->rafraichir();
+        ui->pageAccueil->rafraichir();
+        ui->pageTransactions->rafraichir();
+     });
+
+     connect(&Session::instance(),
+             &Session::donneesModifiees,
+             this,
+             [this]() {
+        ui->pageBudgets->rafraichir();
+        ui->pageObjectifs->rafraichir();
+        ui->pageComptes->rafraichir();
+        ui->pageParametres->rafraichir();
+        ui->pageAccueil->rafraichir();
+        ui->pageTransactions->rafraichir();
      });
 
      connect(ui->navBar,
