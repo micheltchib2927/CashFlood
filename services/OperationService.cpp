@@ -15,7 +15,8 @@
 #include "repositories/operationrepository.h"   // trouver, ajouter, modifier, supprimer
 #include "services/budgetservice.h"             // restantDuMois(...) : règle R3
 #include "services/CompteurService.h"           // mise à jour des 4 compteurs
-#include "services/ResultatRepo.h"              // appeler() : accepte bool / entier / void
+#include "services/ResultatRepo.h"
+#include "core/periode.h"// appeler() : accepte bool / entier / void
 
 namespace {
 
@@ -61,11 +62,32 @@ QMap<QString, QString> OperationService::valider(const DonneesOperation& d, int 
 {
     QMap<QString, QString> erreurs;   // champ -> message ; reste vide si tout est correct
 
-    // --- Date : valide, et pas dans le futur (si la règle est active) ---
-    if (!d.date.isValid())
+    // En modification : on relit l'ancienne version, déjà comptée dans le reste du mois et dans les compteurs.
+    Operation ancienne;
+    if (operationIdExclue > 0) {
+        OperationRepository operationRepo;
+        ancienne = operationRepo.trouver(operationIdExclue);
+    }
+    const bool modification = (ancienne.id != 0);
+    const bool ancienneEstDepense = modification && (ancienne.type == QLatin1String(TYPE_DEPENSE));
+
+    // Période choisie dans la barre du haut : 1, 3, 6 ou 12 mois (civile, en cours).
+    int nbMois = Session::instance().periodeMois();
+    if (nbMois <= 0)
+        nbMois = 1;
+    const QDate debutPeriode = Periode::debut(nbMois);
+
+    // --- Date : valide, pas dans le futur, et dans la période en cours ---
+    if (!d.date.isValid()) {
         erreurs.insert(QStringLiteral("date"), QStringLiteral("La date est invalide."));
-    else if (REFUSER_DATES_FUTURES && d.date > QDate::currentDate())
+    } else if (REFUSER_DATES_FUTURES && d.date > QDate::currentDate()) {
         erreurs.insert(QStringLiteral("date"), QStringLiteral("La date ne peut pas être dans le futur."));
+    } else if (d.date < debutPeriode && !(modification && d.date == ancienne.dateOperation)) {
+        // Une opération ancienne reste modifiable si on ne change pas sa date.
+        erreurs.insert(QStringLiteral("date"),
+                       QStringLiteral("La date doit être dans la période en cours : du %1 à aujourd'hui.")
+                           .arg(Format::date(debutPeriode)));
+    }
 
     // --- Libellé : non vide, 60 caractères maximum ---
     const QString libelle = d.libelle.trimmed();
@@ -91,32 +113,64 @@ QMap<QString, QString> OperationService::valider(const DonneesOperation& d, int 
     if (!estDepense && !estRevenu)
         erreurs.insert(QStringLiteral("type"), QStringLiteral("Choisissez le type : dépense ou revenu."));
 
-    // --- Catégorie : doit appartenir au compte choisi (la base le refuse aussi par un trigger,
-    //     mais on affiche ici un message clair au lieu de l'erreur SQL) ---
+    // --- Catégorie : doit appartenir au compte choisi ---
+    bool categorieValide = false;
+    Categorie categorieChoisie;
     if (compteValide) {
-        bool categorieValide = false;
         CategorieRepository categorieRepo;
         const QList<Categorie> categories = categorieRepo.listeParCompte(d.compteId);
         for (const Categorie& cat : categories) {
-            if (cat.id == d.categorieId) { categorieValide = true; break; }
+            if (cat.id == d.categorieId) {
+                categorieValide = true;
+                categorieChoisie = cat;
+                break;
+            }
         }
         if (!categorieValide)
             erreurs.insert(QStringLiteral("categorie"),
                            QStringLiteral("Choisissez une catégorie appartenant à ce compte."));
     }
 
-    // --- Montant : entier strictement positif (R2) ; pour une dépense, au plus le reste du mois (R3) ---
+    // --- Montant : entier > 0 ; pour une dépense, dans le reste du compte (R3) ET de la catégorie ---
     if (d.montant <= 0) {
         erreurs.insert(QStringLiteral("montant"), QStringLiteral("Le montant doit être un entier supérieur à 0."));
     } else if (estDepense && compteValide && d.date.isValid()) {
-        // Reste du mois du compte à la date de l'opération. En cas de modification, l'opération
-        // elle-même est exclue du calcul (sinon on refuserait des modifications valides).
-        const int restant = BudgetService::restantDuMois(d.compteId, d.date, operationIdExclue);
+
+        // 1) Reste du mois du compte. L'ancienne version de l'opération est déjà dedans :
+        //    en modification, on la rend avant de comparer (même compte, même mois).
+
+         const int restant = BudgetService::restantDuMois(d.compteId, d.date, operationIdExclue);
+
         if (d.montant > restant) {
-            const int affiche = restant > 0 ? restant : 0;   // on n'affiche jamais un reste négatif
+            const int affiche = restant > 0 ? restant : 0;   // jamais de reste négatif affiché
             erreurs.insert(QStringLiteral("montant"),
                            QStringLiteral("Dépense refusée : elle dépasse le reste du mois du compte (%1).")
                                .arg(Format::montant(affiche)));
+        } else if (categorieValide) {
+            // 2) Reste de la catégorie sur la période : plafond mensuel x nombre de mois - déjà dépensé.
+            int conso = categorieChoisie.consoMensuelle;
+            if (nbMois == 3)
+                conso = categorieChoisie.consoTrimestrielle;
+            else if (nbMois == 6)
+                conso = categorieChoisie.consoSemestrielle;
+            else if (nbMois == 12)
+                conso = categorieChoisie.consoAnnuelle;
+
+            // L'ancienne dépense est déjà dans le compteur : on la retire (même catégorie, date dans la période).
+            if (ancienneEstDepense && ancienne.categorieId == d.categorieId
+                && ancienne.dateOperation >= debutPeriode) {
+                conso -= ancienne.montant;
+            }
+            if (conso < 0)
+                conso = 0;
+
+            const int restantCategorie = categorieChoisie.plafond * nbMois - conso;
+            if (d.montant > restantCategorie) {
+                const int affiche = restantCategorie > 0 ? restantCategorie : 0;
+                erreurs.insert(QStringLiteral("montant"),
+                               QStringLiteral("Dépense refusée : elle dépasse le budget restant de la catégorie « %1 » (%2).")
+                                   .arg(categorieChoisie.nom, Format::montant(affiche)));
+            }
         }
     }
 
