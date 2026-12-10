@@ -18,14 +18,17 @@ TopBar::TopBar(QWidget *parent) :
         remplirPeriodes();
     });
 
-    connect(&Session::instance(),
-            &Session::comptesModifies,
-            this,
-            [this] () {
-        int indexCompteActifAvantChange = ui->compteSelection->currentData().toInt();
-        remplirComptes();
-        int indexCompteSiNonSupprime = ui->compteSelection->findData(indexCompteActifAvantChange);
-        ui->compteSelection->setCurrentIndex(indexCompteSiNonSupprime == - 1 ? 0 : indexCompteSiNonSupprime);
+    connect(&Session::instance(), &Session::comptesModifies, this, [this] () {
+        remplirComptes();   // sélectionne le compte actif de la Session
+    });
+
+    // La barre suit la Session (flèches de la page Comptes, suppression, restauration au lancement)
+    connect(&Session::instance(), &Session::compteActifChange, this, [this](int id) {
+        const int index = ui->compteSelection->findData(id);
+        if (index >= 0 && index != ui->compteSelection->currentIndex()) {
+            const QSignalBlocker blocage(ui->compteSelection);
+            ui->compteSelection->setCurrentIndex(index);
+        }
     });
 
     connect(ui->compteSelection,
@@ -61,7 +64,7 @@ void TopBar::remplirComptes(){
         ui->compteSelection->addItem(compte.nom, compte.id);
     }
     int index = ui->compteSelection->findData(Session::instance().compteActifId());
-    ui->compteSelection->setCurrentIndex(index);
+    ui->compteSelection->setCurrentIndex(index >= 0 ? index : 0);
 }
 
 void TopBar::remplirPeriodes(){

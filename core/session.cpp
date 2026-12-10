@@ -1,5 +1,6 @@
 #include "session.h"
 #include "repositories/compterepository.h"
+#include <QSettings>
 
 Session& Session::instance(){
     static Session session;
@@ -16,6 +17,19 @@ void Session::connecter(int userId){
 
     QList<Compte> comptes = CompteRepository().liste(userId);
     m_compteActifId = comptes.isEmpty() ? 0 : comptes.first().id;
+
+    // Dernier compte choisi (conservé entre deux lancements) ; 0 = « Tous les comptes »
+    QSettings reglages("CashFlood", "CashFlood");
+    const QString cle = QString("compteActif/%1").arg(userId);
+    if (!comptes.isEmpty() && reglages.contains(cle)) {
+        const int sauve = reglages.value(cle).toInt();
+        bool existe = (sauve == 0);
+        for (const Compte& c : comptes) {
+            if (c.id == sauve) { existe = true; break; }
+        }
+        if (existe)
+            m_compteActifId = sauve;   // compte supprimé entre-temps : on garde la position 1
+    }
 
     periodeActive = 1;
 
@@ -43,6 +57,10 @@ void Session::setCompteActif(int id){
         return;
     }
     m_compteActifId = id;
+    if (m_utilisateurId != 0) {
+        QSettings reglages("CashFlood", "CashFlood");
+        reglages.setValue(QString("compteActif/%1").arg(m_utilisateurId), id);
+    }
 
     emit compteActifChange(id);
 }

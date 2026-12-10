@@ -289,6 +289,11 @@ void ComptesPage::supprimerCompte(int compteId)
 void ComptesPage::monterCompte(int compteId)
 {
     const QString erreur = CompteService::monter(compteId);
+    if (erreur.isEmpty()) {
+        const QList<Compte> ordre = CompteRepository().liste(Session::instance().utilisateurId());
+        if (!ordre.isEmpty())
+            Session::instance().setCompteActif(ordre.first().id);   // le compte en position 1 devient actif
+    }
     if (!erreur.isEmpty()) {
         QMessageBox::information(this, "Réorganisation", erreur);
         return;
@@ -299,6 +304,11 @@ void ComptesPage::monterCompte(int compteId)
 void ComptesPage::descendreCompte(int compteId)
 {
     const QString erreur = CompteService::descendre(compteId);
+    if (erreur.isEmpty()) {
+        const QList<Compte> ordre = CompteRepository().liste(Session::instance().utilisateurId());
+        if (!ordre.isEmpty())
+            Session::instance().setCompteActif(ordre.first().id);   // le compte en position 1 devient actif
+    }
     if (!erreur.isEmpty()) {
         QMessageBox::information(this, "Réorganisation", erreur);
         return;

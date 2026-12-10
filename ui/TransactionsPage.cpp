@@ -149,7 +149,14 @@ TransactionsPage::TransactionsPage(QWidget* parent)
 
     // --- Connexions : toute modification d'un filtre relance la recherche (filtres combinés) ---
     connect(m_recherche, &QLineEdit::textChanged, this, [this](const QString&) { rechercher(); });
-    connect(m_filtreCompte, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) { filtreCompteChange(); });
+    connect(m_filtreCompte, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) { filtreCompteChange();});
+    auto suivreCompteActif = [this]() {
+        const int position = m_filtreCompte->findData(Session::instance().compteActifId());
+        if (position >= 0 && position != m_filtreCompte->currentIndex())
+            m_filtreCompte->setCurrentIndex(position);   // relance la recherche et les catégories
+    };
+    connect(&Session::instance(), &Session::compteActifChange, this, suivreCompteActif);
+    connect(&Session::instance(), &Session::connecte, this, suivreCompteActif);
     connect(m_filtreType, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) { rechercher(); });
     connect(m_filtreCategorie, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) { rechercher(); });
     connect(boutonEffacer, &QPushButton::clicked, this, &TransactionsPage::effacerFiltres);
@@ -168,7 +175,7 @@ void TransactionsPage::rafraichir()
 
 void TransactionsPage::remplirFiltreComptes()
 {
-    const int avant = m_filtreCompte->currentData().toInt();   // on garde le choix de l'utilisateur si possible
+    const int avant = Session::instance().compteActifId();   // le filtre suit le compte choisi dans la barre du haut   // on garde le choix de l'utilisateur si possible
     const QSignalBlocker bloque(m_filtreCompte);                // pas de recherche pendant le remplissage
     m_filtreCompte->clear();
     m_filtreCompte->addItem(QStringLiteral("Tous les comptes"), 0);   // donnée 0 = pas de filtre
